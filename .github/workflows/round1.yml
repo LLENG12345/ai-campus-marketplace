@@ -1,0 +1,64 @@
+name: Round 1 verification
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: ${{ github.run_id }}
+          MYSQL_DATABASE: marketplace_db
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    env:
+      DB_USERNAME: root
+      DB_PASSWORD: ${{ github.run_id }}
+      MYSQL_PWD: ${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Initialize disposable databases
+        run: |
+          mysql -h 127.0.0.1 -u root -e 'CREATE DATABASE round1_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci'
+          mysql -h 127.0.0.1 -u root marketplace_db < backend/database/001_users_and_admin_logs.sql
+          mysql -h 127.0.0.1 -u root round1_test < backend/database/001_users_and_admin_logs.sql
+      - name: Context, connection and H2 business tests
+        working-directory: backend
+        run: sh mvnw --batch-mode test
+      - name: Business tests on MySQL schema
+        working-directory: backend
+        env:
+          TEST_DB_URL: jdbc:mysql://127.0.0.1:3306/round1_test?connectionTimeZone=Asia/Shanghai&characterEncoding=UTF-8
+          TEST_DB_DRIVER: com.mysql.cj.jdbc.Driver
+          TEST_DB_USERNAME: root
+          TEST_DB_PASSWORD: ${{ github.run_id }}
+          TEST_DDL_AUTO: none
+        run: sh mvnw --batch-mode -Dtest=Round1IntegrationTests test
+      - name: Build frontend
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build

@@ -1,3 +1,8 @@
 # Copy to application-local.properties and fill in your local credentials.
 spring.datasource.username=root
 spring.datasource.password=YOUR_MYSQL_PASSWORD
+
+# Optional overrides for a different host, port or database:
+# spring.datasource.url=jdbc:mysql://localhost:3306/marketplace_db?connectionTimeZone=Asia/Shanghai&characterEncoding=UTF-8
+# Administrator initialization uses ADMIN_BOOTSTRAP_ENABLED / ADMIN_USERNAME /
+# ADMIN_EMAIL / ADMIN_PASSWORD environment variables; see docs/第一轮交接与验收.md.
