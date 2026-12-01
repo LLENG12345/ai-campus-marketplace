@@ -1,38 +1,12 @@
-# frontend
+# 校园闲置前端
 
-This template should help get you started developing with Vue 3 in Vite.
+Vue 3 + JavaScript + Vite + Vue Router + Pinia + Axios + Element Plus。使用项目要求的 Node.js 版本，安装与启动：
 
-## Recommended IDE Setup
-
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
-
-## Recommended Browser Setup
-
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
-
-## Customize configuration
-
-See [Vite Configuration Reference](https://vite.dev/config/).
-
-## Project Setup
-
-```sh
-npm install
-```
-
-### Compile and Hot-Reload for Development
-
-```sh
+```powershell
+npm ci
 npm run dev
 ```
 
-### Compile and Minify for Production
+访问 `http://127.0.0.1:5173`，`/api` 由 Vite 代理到 `http://127.0.0.1:8080`；后端与数据库须按根目录 README 启动。构建使用 `npm run build`。
 
-```sh
-npm run build
-```
+页面与公共能力详见 [第一轮交接与验收](../docs/第一轮交接与验收.md)。API 不使用 Mock，身份保存在服务端 Session；不要用 localStorage 模拟用户或自行保存角色作为授权依据。新增接口复用 `src/api/http.js`，页面复用 `src/layouts/`。
