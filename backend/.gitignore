@@ -34,3 +34,4 @@ build/
 
 # Local database credentials
 /config/application-local.properties
+/storage/

@@ -6,3 +6,5 @@ spring.datasource.password=YOUR_MYSQL_PASSWORD
 # spring.datasource.url=jdbc:mysql://localhost:3306/marketplace_db?connectionTimeZone=Asia/Shanghai&characterEncoding=UTF-8
 # Administrator initialization uses ADMIN_BOOTSTRAP_ENABLED / ADMIN_USERNAME /
 # ADMIN_EMAIL / ADMIN_PASSWORD environment variables; see docs/第一轮交接与验收.md.
+# Optional local image directory; defaults to backend/storage/images.
+# app.files.directory=./storage/images

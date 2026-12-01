@@ -6,6 +6,8 @@ import UserLayout from './UserLayout.vue'
     <p class="eyebrow">平台管理</p>
     <nav class="nav admin-nav" aria-label="后台导航">
       <RouterLink to="/admin/users">用户管理</RouterLink>
+      <RouterLink to="/admin/products">商品管理</RouterLink>
+      <RouterLink to="/admin/categories">商品分类</RouterLink>
       <RouterLink to="/admin/operation-logs">管理操作日志</RouterLink>
     </nav>
     <RouterView />

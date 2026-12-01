@@ -24,7 +24,10 @@ async function logout() {
       <RouterLink class="brand" to="/">校园闲置 / CAMPUS</RouterLink>
       <nav class="nav" aria-label="主导航">
         <RouterLink to="/">首页</RouterLink>
+        <RouterLink to="/products">全部商品</RouterLink>
+        <RouterLink to="/products/new">发布闲置</RouterLink>
         <template v-if="auth.user">
+          <RouterLink to="/my/products">我的发布</RouterLink>
           <RouterLink to="/profile">个人中心</RouterLink>
           <RouterLink v-if="auth.isAdmin" to="/admin/users">管理后台</RouterLink>
           <el-button :loading="leaving" @click="logout">退出登录</el-button>

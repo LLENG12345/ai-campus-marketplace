@@ -55,7 +55,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     ResponseEntity<ApiResponse<Void>> conflict(DataIntegrityViolationException ex) {
-        return error(HttpStatus.CONFLICT, "账号信息冲突，请检查用户名或邮箱");
+        return error(HttpStatus.CONFLICT, "数据已存在或仍被引用，请刷新并检查输入");
     }
 
     @ExceptionHandler({NoResourceFoundException.class, NoHandlerFoundException.class})
@@ -70,8 +70,17 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
     ResponseEntity<ApiResponse<Void>> mediaType(Exception ex) {
-        return error(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "请使用 application/json 请求");
+        return error(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "请求类型不受支持，图片上传请使用 multipart/form-data，其余写入使用 application/json");
     }
+
+    @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
+    ResponseEntity<ApiResponse<Void>> uploadSize(Exception ex) { return error(HttpStatus.PAYLOAD_TOO_LARGE,"图片不能超过 5MB"); }
+
+    @ExceptionHandler(org.springframework.web.multipart.support.MissingServletRequestPartException.class)
+    ResponseEntity<ApiResponse<Void>> missingPart(Exception ex) { return error(HttpStatus.BAD_REQUEST,"请上传名为 file 的图片字段"); }
+
+    @ExceptionHandler(org.springframework.orm.ObjectOptimisticLockingFailureException.class)
+    ResponseEntity<ApiResponse<Void>> concurrentUpdate(Exception ex) { return error(HttpStatus.CONFLICT,"数据已变化，请刷新后重试"); }
 
     @ExceptionHandler(Exception.class)
     ResponseEntity<ApiResponse<Void>> unexpected(Exception ex) {

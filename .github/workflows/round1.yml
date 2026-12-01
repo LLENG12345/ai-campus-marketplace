@@ -45,6 +45,11 @@ jobs:
           mysql -h 127.0.0.1 -u root -e 'CREATE DATABASE round1_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci'
           mysql -h 127.0.0.1 -u root marketplace_db < backend/database/001_users_and_admin_logs.sql
           mysql -h 127.0.0.1 -u root round1_test < backend/database/001_users_and_admin_logs.sql
+          mysql -h 127.0.0.1 -u root marketplace_db < backend/database/002_catalog_and_files.sql
+          mysql -h 127.0.0.1 -u root round1_test < backend/database/002_catalog_and_files.sql
+          mysql -h 127.0.0.1 -u root -e 'CREATE DATABASE round2_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci'
+          mysql -h 127.0.0.1 -u root round2_test < backend/database/001_users_and_admin_logs.sql
+          mysql -h 127.0.0.1 -u root round2_test < backend/database/002_catalog_and_files.sql
       - name: Context, connection and H2 business tests
         working-directory: backend
         run: sh mvnw --batch-mode test
@@ -57,6 +62,15 @@ jobs:
           TEST_DB_PASSWORD: ${{ github.run_id }}
           TEST_DDL_AUTO: none
         run: sh mvnw --batch-mode -Dtest=Round1IntegrationTests test
+      - name: Catalog and file tests on MySQL schema
+        working-directory: backend
+        env:
+          ROUND2_TEST_DB_URL: jdbc:mysql://127.0.0.1:3306/round2_test?connectionTimeZone=Asia/Shanghai&characterEncoding=UTF-8
+          TEST_DB_DRIVER: com.mysql.cj.jdbc.Driver
+          TEST_DB_USERNAME: root
+          TEST_DB_PASSWORD: ${{ github.run_id }}
+          TEST_DDL_AUTO: none
+        run: sh mvnw --batch-mode -Dtest=Round2IntegrationTests test
       - name: Build frontend
         working-directory: frontend
         run: |

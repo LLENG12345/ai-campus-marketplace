@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { useAuthStore } from '@/stores/auth'
 import { userApi } from '@/api'
+import AvatarPicker from '@/components/AvatarPicker.vue'
 const auth = useAuthStore()
 const router = useRouter()
 const profileForm = ref()
@@ -84,6 +85,7 @@ async function changePassword() {
   <div class="profile-grid">
     <el-card shadow="never">
       <template #header><strong>个人资料</strong></template>
+      <AvatarPicker />
       <p class="muted">
         用户名：{{ auth.user?.username }}
         <br />
@@ -107,7 +109,7 @@ async function changePassword() {
           <el-input v-model="profile.nickname" maxlength="40" />
         </el-form-item>
         <el-form-item label="学校" prop="school">
-          <el-input v-model="profile.school" maxlength="100" placeholder="例如：华南师范大学" />
+          <el-input v-model="profile.school" maxlength="100" placeholder="填写学校信息（选填）" />
         </el-form-item>
         <el-form-item label="联系方式" prop="contact">
           <el-input
@@ -170,14 +172,15 @@ async function changePassword() {
   <el-card shadow="never" class="section-gap">
     <h2>我的校园生活</h2>
     <div class="actions">
+      <RouterLink class="primary-link" to="/my/products">我的发布</RouterLink>
       <el-button
-        v-for="label in ['我的发布', '我的收藏', '我的购买', '我的出售']"
+        v-for="label in ['我的收藏', '我的购买', '我的出售']"
         :key="label"
         disabled
       >
         {{ label }} · 暂未开放
       </el-button>
     </div>
-    <p class="muted section-gap">商品、收藏和交易功能将由后续轮次接入。</p>
+    <p class="muted section-gap">收藏和交易申请暂未开放。</p>
   </el-card>
 </template>

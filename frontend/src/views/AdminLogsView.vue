@@ -5,7 +5,8 @@ const query = reactive({ page: 1, size: 20 })
 const result = reactive({ records: [], total: 0 })
 const loading = ref(false)
 const error = ref('')
-const actions = { DISABLE_USER: '禁用用户', ENABLE_USER: '恢复用户' }
+const actions = { DISABLE_USER: '禁用用户', ENABLE_USER: '恢复用户', CREATE_CATEGORY: '新增分类', UPDATE_CATEGORY: '修改分类', BLOCK_PRODUCT: '违规下架商品' }
+const targets = { USER: '用户', PRODUCT: '商品', CATEGORY: '分类', REPORT: '举报' }
 const formatTime = (time) =>
   new Date(time).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai', hour12: false })
 async function load() {
@@ -29,7 +30,7 @@ function changeSize() {
   <div class="page-heading">
     <div>
       <h1>管理操作日志</h1>
-      <span class="muted">记录管理员对平台资源的操作。时间以北京时间（UTC+8）显示。</span>
+      <span class="muted">记录管理员对平台资源的操作。时间以 UTC+8 显示。</span>
     </div>
     <el-button :loading="loading" @click="load">刷新日志</el-button>
   </div>
@@ -43,7 +44,7 @@ function changeSize() {
           <template #default="{ row }">{{ actions[row.action] || row.action }}</template>
         </el-table-column>
         <el-table-column label="操作对象" width="130">
-          <template #default="{ row }">{{ row.targetType }} #{{ row.targetId }}</template>
+          <template #default="{ row }">{{ targets[row.targetType] || row.targetType }} #{{ row.targetId }}</template>
         </el-table-column>
         <el-table-column prop="reason" label="操作原因" min-width="210" />
         <el-table-column label="操作时间" width="200">

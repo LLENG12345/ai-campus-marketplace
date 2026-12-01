@@ -9,6 +9,11 @@ const router = createRouter({
       path: '/',
       component: UserLayout,
       children: [
+        { path: 'products', component: () => import('@/views/BrowseView.vue'), meta: { title: '全部商品' } },
+        { path: 'products/new', component: () => import('@/views/ProductEditorView.vue'), meta: { auth: true, title: '发布商品' } },
+        { path: 'products/:id/edit', component: () => import('@/views/ProductEditorView.vue'), meta: { auth: true, title: '编辑商品' } },
+        { path: 'products/:id', component: () => import('@/views/ProductDetailView.vue'), meta: { title: '商品详情' } },
+        { path: 'my/products', component: () => import('@/views/MyProductsView.vue'), meta: { auth: true, title: '我的发布' } },
         {
           path: '',
           name: 'home',
@@ -46,6 +51,8 @@ const router = createRouter({
       meta: { auth: true, admin: true },
       children: [
         { path: '', redirect: '/admin/users' },
+        { path: 'products', component: () => import('@/views/AdminProductsView.vue'), meta: { title: '商品管理' } },
+        { path: 'categories', component: () => import('@/views/AdminCategoriesView.vue'), meta: { title: '商品分类' } },
         {
           path: 'users',
           name: 'admin-users',

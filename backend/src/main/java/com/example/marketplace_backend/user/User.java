@@ -22,6 +22,7 @@ public class User {
     private String school = "";
     @Column(nullable = false, length = 100)
     private String contact = "";
+    private Long avatarFileId;
     @Enumerated(EnumType.STRING) @Column(nullable = false, length = 16)
     private Role role = Role.USER;
     @Column(nullable = false)
@@ -69,6 +70,8 @@ public class User {
     public String getNickname() { return nickname; }
     public String getSchool() { return school; }
     public String getContact() { return contact; }
+    public Long getAvatarFileId() { return avatarFileId; }
+    public void setAvatarFileId(Long id) { avatarFileId=id; }
     public Role getRole() { return role; }
     public boolean isEnabled() { return enabled; }
     public long getSessionVersion() { return sessionVersion; }
