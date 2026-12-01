@@ -40,6 +40,10 @@ async function search() {
   query.page = 1
   await load()
 }
+function changeSize() {
+  query.page = 1
+  load()
+}
 function open(user) {
   selected.value = user
   reason.value = ''
@@ -127,10 +131,7 @@ onMounted(load)
       :disabled="loading"
       layout="total, sizes, prev, pager, next"
       @current-change="load"
-      @size-change="
-        query.page = 1
-        load()
-      "
+      @size-change="changeSize"
     />
   </el-card>
   <el-dialog

@@ -20,6 +20,10 @@ async function load() {
   }
 }
 onMounted(load)
+function changeSize() {
+  query.page = 1
+  load()
+}
 </script>
 <template>
   <div class="page-heading">
@@ -55,10 +59,7 @@ onMounted(load)
       :disabled="loading"
       layout="total, sizes, prev, pager, next"
       @current-change="load"
-      @size-change="
-        query.page = 1
-        load()
-      "
+      @size-change="changeSize"
     />
   </el-card>
 </template>
