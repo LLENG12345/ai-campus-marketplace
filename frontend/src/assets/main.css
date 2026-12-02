@@ -249,3 +249,50 @@ main.shell {
 .manage-product-info p { margin-bottom: 8px; }
 @media (max-width: 960px) { .product-grid { grid-template-columns: repeat(3,minmax(0,1fr)); } }
 @media (max-width: 720px) { .product-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; } .market-intro { align-items: flex-start; flex-direction: column; } .market-intro h1 { font-size: 28px; } .detail-grid,.form-grid { grid-template-columns: 1fr; } .detail-cover { height: 320px; } .image-picker-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } .product-card-body { padding: 12px; } .manage-product { padding: 14px; gap: 12px; } }
+
+/* Direct messages: a vertical inbox and a private two-person conversation. */
+.private-message-entry { display: inline-flex; align-items: center; gap: 6px; }
+.unread-dot { display: inline-block; width: 8px; height: 8px; flex-shrink: 0; border-radius: 50%; background: #d83d36; vertical-align: middle; }
+.messenger { max-width: 760px; margin: 0 auto; }
+.messenger.has-conversation { max-width: none; display: grid; grid-template-columns: 340px minmax(0,1fr); gap: 20px; align-items: start; }
+.conversation-list { background: white; border: 1px solid #e1e8e4; border-radius: 10px; padding: 20px 0; overflow: hidden; }
+.conversation-list h2 { padding: 0 20px; display: flex; align-items: center; gap: 10px; }
+.conversation-list > .muted { padding: 0 20px; }
+.conversation-row { display: flex; gap: 14px; padding: 18px 20px; border-top: 1px solid #edf0ee; color: inherit; align-items: center; }
+.conversation-row:hover,.conversation-row.selected { background: #edf5f1; }
+.conversation-row .el-avatar { flex-shrink: 0; }
+.conversation-summary { flex: 1; min-width: 0; }
+.conversation-title { display: flex; align-items: center; gap: 8px; }
+.conversation-title strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.message-preview { font-size: 14px; color: #617269; margin: 5px 0; line-height: 1.7; overflow-wrap: anywhere; }
+.conversation-summary time { color: #617269; font-size: 13px; }
+.conversation-panel { border: 1px solid #e1e8e4; border-radius: 10px; overflow: hidden; background: white; min-width: 0; }
+.conversation-header { padding: 16px 20px; display: flex; gap: 12px; align-items: center; border-bottom: 1px solid #e1e8e4; overflow-wrap: anywhere; }
+.conversation-back { display: none; }
+.chat-scroll { padding: 20px; height: min(56vh,540px); min-height: 260px; overflow-y: auto; overscroll-behavior: contain; background: #f5f7f6; }
+.chat-message { max-width: 92%; margin-bottom: 20px; }
+.chat-message.mine { margin-left: auto; }
+.chat-message time { display: block; margin-bottom: 6px; color: #617269; font-size: 13px; }
+.chat-message.mine time { text-align: right; }
+.message-line { display: flex; align-items: flex-end; gap: 8px; }
+.mine .message-line { justify-content: flex-end; }
+.message-bubble { border: 1px solid #e1e8e4; background: white; border-radius: 10px; padding: 10px 14px; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0; line-height: 1.65; }
+.mine .message-bubble { background: #e1f0e7; border-color: #c6e0d1; }
+.read-receipt { font-size: 13px; color: #68776f; white-space: nowrap; flex-shrink: 0; padding-bottom: 4px; }
+.read-receipt.read { color: #267459; }
+.message-compose { padding: 16px 20px; border-top: 1px solid #e1e8e4; }
+.compose-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 12px; }
+.message-compose .el-alert { margin-bottom: 12px; }
+.older-messages { text-align: center; margin-bottom: 20px; }
+.new-message-jump { display: block; margin: 10px auto; }
+.thread-error { padding: 24px; min-height: 300px; }
+.thread-error .el-button { margin-top: 16px; }
+@media (max-width: 850px) {
+ .messenger.has-conversation { grid-template-columns: minmax(0,1fr); }
+ .conversation-list.mobile-hidden { display: none; }
+ .conversation-back { display: inline; }
+ .chat-scroll { padding: 14px; height: 52vh; }
+ .conversation-header,.message-compose { padding: 14px; }
+ .compose-footer { flex-wrap: wrap; }
+ .chat-message { max-width: 100%; }
+}

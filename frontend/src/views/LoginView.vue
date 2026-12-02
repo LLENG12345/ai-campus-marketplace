@@ -1,9 +1,8 @@
 <script setup>
 import { reactive, ref } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 const auth = useAuthStore()
-const route = useRoute()
 const router = useRouter()
 const form = ref()
 const input = reactive({ username: '', password: '' })
@@ -19,13 +18,7 @@ async function submit() {
   error.value = ''
   try {
     await auth.login(input)
-    const target = route.query.redirect
-    const safe =
-      typeof target === 'string' &&
-      target.startsWith('/') &&
-      !target.startsWith('//') &&
-      !target.includes('\\')
-    await router.push(safe ? target : auth.isAdmin ? '/admin/users' : '/profile')
+    await router.replace('/')
   } catch (err) {
     error.value = err.userMessage
   } finally {

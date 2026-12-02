@@ -3,7 +3,9 @@ import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { catalogApi } from '@/api/catalog'
 import ProductCard from '@/components/ProductCard.vue'
+import CampusIcon from '@/components/CampusIcon.vue'
 const props = defineProps({ home: Boolean })
+const categoryIcons = { 教材书籍: 'book', 数码电子: 'laptop', 生活用品: 'cup', 服饰鞋包: 'shirt', 运动用品: 'ball', 学习办公: 'pencil', 美妆个护: 'bottle', 交通出行: 'bike', 文娱用品: 'game', 其他闲置: 'more' }
 const route = useRoute(); const router = useRouter()
 const categories = ref([]); const records = ref([]); const total = ref(0); const busy = ref(false); const error = ref('')
 const category = computed(() => String(route.query.categoryId || ''))
@@ -24,13 +26,13 @@ watch(() => route.fullPath, load, { immediate: true })
 </script>
 <template>
   <section v-if="props.home" class="market-intro">
-    <div><p class="eyebrow">校园里的闲置交换</p><h1>让好物，继续被需要。</h1><p class="muted">从教材到日常用品，发现身边的闲置，也为自己的物品寻找新主人。</p></div>
-    <RouterLink class="primary-link" to="/products/new">发布闲置</RouterLink>
+    <div><p class="eyebrow"><CampusIcon name="tag" />校园里的闲置交换</p><h1>让<span>好物</span>，继续被需要。</h1><p class="muted">从教材到日常用品，发现身边的闲置，也为自己的物品寻找新主人。</p></div>
+    <RouterLink class="primary-link publish-link" to="/products/new"><CampusIcon name="edit" />发布闲置</RouterLink>
   </section>
-  <div class="page-heading"><div><h2>{{ props.home ? '最新上架' : '全部商品' }}</h2><span class="muted">浏览真实发布的商品，按分类发现所需</span></div><RouterLink v-if="props.home" to="/products">查看全部</RouterLink><RouterLink v-else to="/products/new">发布闲置</RouterLink></div>
+  <div class="page-heading catalog-heading"><div><h2><CampusIcon name="sprout" />{{ props.home ? '最新上架' : '全部商品' }}</h2><span class="muted">浏览真实发布的商品，按分类发现所需</span></div><RouterLink v-if="props.home" to="/products">查看全部</RouterLink><RouterLink v-else to="/products/new">发布闲置</RouterLink></div>
   <nav class="category-nav" aria-label="商品分类">
-    <button :class="{ active: !category }" @click="choose('')">全部</button>
-    <button v-for="c in categories" :key="c.id" :class="{ active: category === String(c.id) }" @click="choose(c.id)">{{ c.name }}</button>
+    <button :class="{ active: !category }" :aria-pressed="!category" @click="choose('')">全部</button>
+    <button v-for="c in categories" :key="c.id" :class="{ active: category === String(c.id) }" :aria-pressed="category === String(c.id)" @click="choose(c.id)"><CampusIcon :name="categoryIcons[c.name] || 'tag'" />{{ c.name }}</button>
   </nav>
   <el-alert v-if="error" :title="error" type="error" :closable="false"><el-button @click="load">重新加载</el-button></el-alert>
   <div v-loading="busy" class="catalog-area" aria-live="polite">

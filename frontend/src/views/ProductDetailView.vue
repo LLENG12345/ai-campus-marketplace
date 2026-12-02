@@ -1,9 +1,25 @@
 <script setup>
 import { ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { catalogApi, conditions, statuses, money, editable } from '@/api/catalog'
+import { messagesApi } from '@/api/messages'
 const route = useRoute(); const auth = useAuthStore()
+const router = useRouter()
+const openingMessage = ref(false)
+async function contactSeller() {
+  if (openingMessage.value || !product.value) return
+  if (!auth.user) {
+    await router.push({ name: 'login', query: { redirect: route.fullPath } })
+    return
+  }
+  openingMessage.value = true
+  try {
+    const conversation = await messagesApi.open(product.value.id)
+    await router.push(`/messages/${conversation.id}`)
+  } catch { /* Shared request layer displays the error. */ }
+  finally { openingMessage.value = false }
+}
 const product = ref(null); const loading = ref(false); const error = ref(''); const selected = ref(0)
 async function load() {
   loading.value = true; error.value = ''; product.value = null; selected.value = 0
@@ -29,7 +45,7 @@ watch(() => route.params.id, load, { immediate: true })
           <h1>{{ product.title }}</h1><p><strong class="price detail-price">¥{{ money(product.price) }}</strong><del v-if="product.originalPrice != null" class="muted original-price">原价 ¥{{ money(product.originalPrice) }}</del></p>
           <el-tag :type="product.status === 'ON_SALE' ? 'success' : 'info'">{{ statuses[product.status] }}</el-tag>
           <p class="section-gap">交接地点：{{ product.location }}</p>
-          <div class="seller-row"><el-avatar :src="product.seller.avatarUrl || ''">{{ product.seller.nickname.slice(0, 1) }}</el-avatar><span>{{ product.seller.nickname }}</span></div>
+          <div class="seller-row"><el-avatar :src="product.seller.avatarUrl || ''">{{ product.seller.nickname.slice(0, 1) }}</el-avatar><span>{{ product.seller.nickname }}</span><el-button v-if="auth.user?.id !== product.seller.id" :loading="openingMessage" @click="contactSeller">私信</el-button></div>
           <p class="muted small">发布于 {{ new Date(product.createdAt).toLocaleString('zh-CN') }}</p>
           <RouterLink v-if="auth.user?.id === product.seller.id && editable(product.status)" :to="`/products/${product.id}/edit`" class="primary-link">编辑商品</RouterLink>
           <el-button v-else disabled>交易申请暂未开放</el-button>

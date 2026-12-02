@@ -1,0 +1,22 @@
+<script setup>
+defineProps({ name: { type: String, default: 'leaf' } })
+const paths = {
+  leaf: 'M5 27C8 17 15 10 27 5M9 20C5 9 14 3 29 3C29 17 23 25 9 20ZM6 24C1 22 1 15 3 11C9 15 10 19 6 24Z',
+  sprout: 'M16 29V17M16 21C5 21 3 13 3 6C11 6 16 10 16 19M16 17C16 8 22 4 29 4C29 13 25 18 16 18',
+  tag: 'M17 4H27V14L14 27L4 17L17 4ZM22 9H22.01',
+  edit: 'M7 22L5 28L11 26L28 9L23 4L7 20ZM19 8L24 13',
+  book: 'M16 8C11 4 6 4 2 5V26C7 25 12 25 16 28C20 25 25 25 30 26V5C25 4 20 4 16 8ZM16 8V28',
+  laptop: 'M5 5H27V22H5ZM3 22H29L31 27H1L3 22Z',
+  cup: 'M5 5H23V24C23 28 5 28 5 24V5ZM23 9H26C32 9 32 19 26 19H23',
+  shirt: 'M10 4L4 8L1 16L7 19L9 15V28H23V15L25 19L31 16L28 8L22 4C21 10 11 10 10 4Z',
+  ball: 'M30 16A14 14 0 1 1 2 16A14 14 0 1 1 30 16ZM16 2V30M2 16H30M6 6C18 12 18 20 6 26M26 6C14 12 14 20 26 26',
+  pencil: 'M5 22L3 29L10 27L28 9L22 3L5 22ZM18 7L24 13M5 22L10 27',
+  bottle: 'M12 3H20V8H12ZM13 8V12L8 17V28H24V17L19 12V8M12 20H20V25H12Z',
+  bike: 'M13 23A5 5 0 1 1 3 23A5 5 0 1 1 13 23ZM29 23A5 5 0 1 1 19 23A5 5 0 1 1 29 23ZM8 23L13 12L19 23L24 12M13 12H24L21 7H25M10 7H15',
+  game: 'M9 9H23C27 9 31 20 30 25C29 29 24 26 21 22H11C8 26 3 29 2 25C1 20 5 9 9 9ZM10 13V21M6 17H14M23 14H23.01M26 18H26.01',
+  more: 'M5 16H5.01M16 16H16.01M27 16H27.01',
+}
+</script>
+<template>
+  <svg class="campus-icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" :stroke-width="name === 'more' ? 5 : 1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path :d="paths[name] || paths.leaf" /></svg>
+</template>

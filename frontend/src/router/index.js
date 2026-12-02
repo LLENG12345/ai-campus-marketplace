@@ -9,6 +9,8 @@ const router = createRouter({
       path: '/',
       component: UserLayout,
       children: [
+        { path: 'messages', component: () => import('@/views/MessagesView.vue'), meta: { auth: true, title: '私信' } },
+        { path: 'messages/:id', component: () => import('@/views/MessagesView.vue'), meta: { auth: true, title: '私信对话' } },
         { path: 'products', component: () => import('@/views/BrowseView.vue'), meta: { title: '全部商品' } },
         { path: 'products/new', component: () => import('@/views/ProductEditorView.vue'), meta: { auth: true, title: '发布商品' } },
         { path: 'products/:id/edit', component: () => import('@/views/ProductEditorView.vue'), meta: { auth: true, title: '编辑商品' } },
