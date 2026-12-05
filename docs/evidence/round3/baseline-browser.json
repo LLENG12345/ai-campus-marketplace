@@ -1,0 +1,13 @@
+{
+  "checks": [
+    "seller UI login always lands home",
+    "UI upload + publish; guest detail/image and seller privacy",
+    "off shelf hides detail/image, republish works",
+    "isolated account DM send, unread and read receipt",
+    "admin catalog page, block and seller restore restriction",
+    "role authorization, disable/re-enable + fresh login",
+    "390px home has no horizontal overflow"
+  ],
+  "pageErrors": [],
+  "passed": true
+}

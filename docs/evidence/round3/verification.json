@@ -1,0 +1,34 @@
+{
+  "baseline": {
+    "tests": 37,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "finalH2": {
+    "tests": 58,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "finalMySQL": {
+    "tests": 58,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "migrationExecutions": 12,
+  "migrationCountsUnchanged": true,
+  "originalScriptsUnchanged": true,
+  "publicPageQueries": {
+    "size1": 5,
+    "size20": 5
+  },
+  "favoritePageQueriesIncludingSession": {
+    "size1": 7,
+    "size20": 7
+  },
+  "browserPageErrors": 0,
+  "remoteCI": "not run",
+  "push": "not performed"
+}

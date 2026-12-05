@@ -1,0 +1,55 @@
+newest
+EXPLAIN
+-> Limit: 20 row(s)  (cost=2752 rows=20) (actual time=84..84 rows=20 loops=1)
+    -> Sort: p1_0.created_at DESC, p1_0.id DESC, limit input to 20 row(s) per chunk  (cost=2752 rows=23914) (actual time=84..84 rows=20 loops=1)
+        -> Filter: ((select #2) = true)  (cost=2752 rows=23914) (actual time=0.0399..75.4 rows=35000 loops=1)
+            -> Index lookup on p1_0 using idx_products_public (status='ON_SALE', deleted=0)  (cost=2752 rows=23914) (actual time=0.032..37 rows=40000 loops=1)
+            -> Select #2 (subquery in condition; dependent)
+                -> Single-row index lookup on u1_0 using PRIMARY (id=p1_0.seller_id)  (cost=0.35 rows=1) (actual time=720e-6..735e-6 rows=1 loops=40000)
+
+
+newestCount
+EXPLAIN
+-> Aggregate: count(p1_0.id)  (cost=5144 rows=1) (actual time=71.1..71.1 rows=1 loops=1)
+    -> Filter: ((select #2) = true)  (cost=2752 rows=23914) (actual time=0.0499..69.7 rows=35000 loops=1)
+        -> Index lookup on p1_0 using idx_products_public (status='ON_SALE', deleted=0)  (cost=2752 rows=23914) (actual time=0.0407..32.1 rows=40000 loops=1)
+        -> Select #2 (subquery in condition; dependent)
+            -> Single-row index lookup on u1_0 using PRIMARY (id=p1_0.seller_id)  (cost=0.35 rows=1) (actual time=704e-6..720e-6 rows=1 loops=40000)
+
+
+price
+EXPLAIN
+-> Limit: 20 row(s)  (cost=626 rows=20) (actual time=79.4..79.4 rows=20 loops=1)
+    -> Sort: p1_0.price, p1_0.id, limit input to 20 row(s) per chunk  (cost=626 rows=23914) (actual time=79.4..79.4 rows=20 loops=1)
+        -> Filter: (((select #2) = true) and (p1_0.price >= 50.00) and (p1_0.price <= 300.00))  (cost=626 rows=23914) (actual time=0.0319..76.7 rows=4380 loops=1)
+            -> Index lookup on p1_0 using idx_products_public (status='ON_SALE', deleted=0)  (cost=626 rows=23914) (actual time=0.0227..36.6 rows=40000 loops=1)
+            -> Select #2 (subquery in condition; dependent)
+                -> Single-row index lookup on u1_0 using PRIMARY (id=p1_0.seller_id)  (cost=0.35 rows=1) (actual time=699e-6..714e-6 rows=1 loops=40000)
+
+
+priceCount
+EXPLAIN
+-> Aggregate: count(p1_0.id)  (cost=892 rows=1) (actual time=72.6..72.6 rows=1 loops=1)
+    -> Filter: (((select #2) = true) and (p1_0.price >= 50.00) and (p1_0.price <= 300.00))  (cost=626 rows=2657) (actual time=0.0284..72.4 rows=4380 loops=1)
+        -> Index lookup on p1_0 using idx_products_public (status='ON_SALE', deleted=0)  (cost=626 rows=23914) (actual time=0.0189..32.4 rows=40000 loops=1)
+        -> Select #2 (subquery in condition; dependent)
+            -> Single-row index lookup on u1_0 using PRIMARY (id=p1_0.seller_id)  (cost=0.35 rows=1) (actual time=702e-6..717e-6 rows=1 loops=40000)
+
+
+combination
+EXPLAIN
+-> Limit: 20 row(s)  (cost=371 rows=20) (actual time=11.6..11.6 rows=20 loops=1)
+    -> Sort: p1_0.price DESC, p1_0.id DESC, limit input to 20 row(s) per chunk  (cost=371 rows=8936) (actual time=11.6..11.6 rows=20 loops=1)
+        -> Filter: (((select #2) = true) and ((lower(p1_0.title) like '%阅读灯%' escape '!') or (lower(p1_0.`description`) like '%阅读灯%' escape '!')) and (p1_0.price >= 50.00) and (p1_0.price <= 300.00) and (p1_0.item_condition = 'GOOD'))  (cost=371 rows=8936) (actual time=0.0575..11.6 rows=20 loops=1)
+            -> Index lookup on p1_0 using idx_products_category (category_id=3, status='ON_SALE', deleted=0)  (cost=371 rows=8936) (actual time=0.0232..5.04 rows=5000 loops=1)
+            -> Select #2 (subquery in condition; dependent)
+                -> Single-row index lookup on u1_0 using PRIMARY (id=p1_0.seller_id)  (cost=0.35 rows=1) (actual time=862e-6..877e-6 rows=1 loops=5000)
+
+
+combinationCount
+EXPLAIN
+-> Aggregate: count(p1_0.id)  (cost=381 rows=1) (actual time=10.9..10.9 rows=1 loops=1)
+    -> Filter: (((select #2) = true) and ((lower(p1_0.title) like '%阅读灯%' escape '!') or (lower(p1_0.`description`) like '%阅读灯%' escape '!')) and (p1_0.price >= 50.00) and (p1_0.price <= 300.00) and (p1_0.item_condition = 'GOOD'))  (cost=371 rows=99.3) (actual time=0.0569..10.9 rows=20 loops=1)
+        -> Index lookup on p1_0 using idx_products_category (category_id=3, status='ON_SALE', deleted=0)  (cost=371 rows=8936) (actual time=0.0225..5.03 rows=5000 loops=1)
+        -> Select #2 (subquery in condition; dependent)
+            -> Single-row index lookup on u1_0 using PRIMARY (id=p1_0.seller_id)  (cost=0.35 rows=1) (actual time=715e-6..730e-6 rows=1 loops=5000)

@@ -1,0 +1,22 @@
+{
+  "diffCheckExit": 0,
+  "h2": {
+    "skipped": 6,
+    "errors": 0,
+    "total": 127,
+    "failed": 0,
+    "passed": 121
+  },
+  "remoteCI": false,
+  "businessDatabasesMigrated": false,
+  "frontendBuild": true,
+  "date": "2026-12-04",
+  "mysql": {
+    "skipped": 0,
+    "errors": 0,
+    "total": 127,
+    "failed": 0,
+    "passed": 127
+  },
+  "browserP0Rerun": false
+}

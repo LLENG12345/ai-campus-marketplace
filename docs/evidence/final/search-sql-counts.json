@@ -1,0 +1,11 @@
+{
+  "totalStatements": 2500,
+  "counts": {
+    "productPage": 500,
+    "productCount": 500,
+    "categories": 500,
+    "sellers": 500,
+    "images": 500
+  },
+  "note": "500 complete requests: 480 timed + 20 warmups; each request pages first then count and three batched associations. No other perf traffic."
+}

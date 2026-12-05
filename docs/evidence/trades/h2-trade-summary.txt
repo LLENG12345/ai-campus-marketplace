@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.example.marketplace_backend.TradeIntegrationTests
+-------------------------------------------------------------------------------
+Tests run: 32, Failures: 0, Errors: 0, Skipped: 2, Time elapsed: 12.42 s -- in com.example.marketplace_backend.TradeIntegrationTests

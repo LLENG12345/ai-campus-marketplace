@@ -1,0 +1,28 @@
+public size=1 queries=5
+select p1_0.id,p1_0.category_id,p1_0.item_condition,p1_0.created_at,p1_0.deleted,p1_0.description,p1_0.location,p1_0.original_price,p1_0.price,p1_0.seller_id,p1_0.status,p1_0.title,p1_0.updated_at,p1_0.version from products p1_0 where not(p1_0.deleted) and p1_0.status=? and (select u1_0.enabled from users u1_0 where u1_0.id=p1_0.seller_id)=? order by p1_0.created_at desc,p1_0.id desc limit ?,?
+select count(p1_0.id) from products p1_0 where not(p1_0.deleted) and p1_0.status=? and (select u1_0.enabled from users u1_0 where u1_0.id=p1_0.seller_id)=?
+select c1_0.id,c1_0.enabled,c1_0.name,c1_0.sort_order from categories c1_0 where c1_0.id in (?)
+select u1_0.id,u1_0.avatar_file_id,u1_0.contact,u1_0.created_at,u1_0.email,u1_0.enabled,u1_0.nickname,u1_0.password_hash,u1_0.role,u1_0.school,u1_0.session_version,u1_0.updated_at,u1_0.username from users u1_0 where u1_0.id in (?)
+select pi1_0.id,pi1_0.file_id,pi1_0.product_id,pi1_0.sort_order from product_images pi1_0 where pi1_0.product_id in (?) order by pi1_0.product_id,pi1_0.sort_order,pi1_0.id
+favorites size=1 queries=7
+select u1_0.id,u1_0.avatar_file_id,u1_0.contact,u1_0.created_at,u1_0.email,u1_0.enabled,u1_0.nickname,u1_0.password_hash,u1_0.role,u1_0.school,u1_0.session_version,u1_0.updated_at,u1_0.username from users u1_0 where u1_0.id=?
+select f1_0.id,f1_0.created_at,f1_0.product_id,f1_0.user_id from favorites f1_0 where f1_0.user_id=? order by f1_0.id desc limit ?
+select count(*) from favorites f1_0 where f1_0.user_id=?
+select p1_0.id,p1_0.category_id,p1_0.item_condition,p1_0.created_at,p1_0.deleted,p1_0.description,p1_0.location,p1_0.original_price,p1_0.price,p1_0.seller_id,p1_0.status,p1_0.title,p1_0.updated_at,p1_0.version from products p1_0 where p1_0.id in (?)
+select u1_0.id,u1_0.avatar_file_id,u1_0.contact,u1_0.created_at,u1_0.email,u1_0.enabled,u1_0.nickname,u1_0.password_hash,u1_0.role,u1_0.school,u1_0.session_version,u1_0.updated_at,u1_0.username from users u1_0 where u1_0.id in (?)
+select c1_0.id,c1_0.enabled,c1_0.name,c1_0.sort_order from categories c1_0 where c1_0.id in (?)
+select pi1_0.id,pi1_0.file_id,pi1_0.product_id,pi1_0.sort_order from product_images pi1_0 where pi1_0.product_id in (?) order by pi1_0.product_id,pi1_0.sort_order,pi1_0.id
+public size=20 queries=5
+select p1_0.id,p1_0.category_id,p1_0.item_condition,p1_0.created_at,p1_0.deleted,p1_0.description,p1_0.location,p1_0.original_price,p1_0.price,p1_0.seller_id,p1_0.status,p1_0.title,p1_0.updated_at,p1_0.version from products p1_0 where not(p1_0.deleted) and p1_0.status=? and (select u1_0.enabled from users u1_0 where u1_0.id=p1_0.seller_id)=? order by p1_0.created_at desc,p1_0.id desc limit ?,?
+select count(p1_0.id) from products p1_0 where not(p1_0.deleted) and p1_0.status=? and (select u1_0.enabled from users u1_0 where u1_0.id=p1_0.seller_id)=?
+select c1_0.id,c1_0.enabled,c1_0.name,c1_0.sort_order from categories c1_0 where c1_0.id in (?)
+select u1_0.id,u1_0.avatar_file_id,u1_0.contact,u1_0.created_at,u1_0.email,u1_0.enabled,u1_0.nickname,u1_0.password_hash,u1_0.role,u1_0.school,u1_0.session_version,u1_0.updated_at,u1_0.username from users u1_0 where u1_0.id in (?)
+select pi1_0.id,pi1_0.file_id,pi1_0.product_id,pi1_0.sort_order from product_images pi1_0 where pi1_0.product_id in (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) order by pi1_0.product_id,pi1_0.sort_order,pi1_0.id
+favorites size=20 queries=7
+select u1_0.id,u1_0.avatar_file_id,u1_0.contact,u1_0.created_at,u1_0.email,u1_0.enabled,u1_0.nickname,u1_0.password_hash,u1_0.role,u1_0.school,u1_0.session_version,u1_0.updated_at,u1_0.username from users u1_0 where u1_0.id=?
+select f1_0.id,f1_0.created_at,f1_0.product_id,f1_0.user_id from favorites f1_0 where f1_0.user_id=? order by f1_0.id desc limit ?
+select count(*) from favorites f1_0 where f1_0.user_id=?
+select p1_0.id,p1_0.category_id,p1_0.item_condition,p1_0.created_at,p1_0.deleted,p1_0.description,p1_0.location,p1_0.original_price,p1_0.price,p1_0.seller_id,p1_0.status,p1_0.title,p1_0.updated_at,p1_0.version from products p1_0 where p1_0.id in (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+select u1_0.id,u1_0.avatar_file_id,u1_0.contact,u1_0.created_at,u1_0.email,u1_0.enabled,u1_0.nickname,u1_0.password_hash,u1_0.role,u1_0.school,u1_0.session_version,u1_0.updated_at,u1_0.username from users u1_0 where u1_0.id in (?)
+select c1_0.id,c1_0.enabled,c1_0.name,c1_0.sort_order from categories c1_0 where c1_0.id in (?)
+select pi1_0.id,pi1_0.file_id,pi1_0.product_id,pi1_0.sort_order from product_images pi1_0 where pi1_0.product_id in (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) order by pi1_0.product_id,pi1_0.sort_order,pi1_0.id

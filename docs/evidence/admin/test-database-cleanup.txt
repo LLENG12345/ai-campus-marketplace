@@ -1,0 +1,22 @@
+test_db	isolation
+round3_test	REPEATABLE-READ
+leftover_fault_constraints
+0
+invalid_reserved
+0
+Table	Non_unique	Key_name	Seq_in_index	Column_name	Collation	Cardinality	Sub_part	Packed	Null	Index_type	Comment	Index_comment	Visible	Expression
+trades	0	PRIMARY	1	id	A	1	NULL	NULL		BTREE			YES	NULL
+trades	0	uk_trade_product_identity	1	product_id	A	1	NULL	NULL		BTREE			YES	NULL
+trades	0	uk_trade_product_identity	2	id	A	1	NULL	NULL		BTREE			YES	NULL
+trades	0	uk_trade_active_buyer	1	product_id	A	1	NULL	NULL		BTREE			YES	NULL
+trades	0	uk_trade_active_buyer	2	active_buyer_id	A	1	NULL	NULL	YES	BTREE			YES	NULL
+trades	0	uk_trade_accepted_product	1	accepted_product_id	A	1	NULL	NULL	YES	BTREE			YES	NULL
+trades	1	idx_trade_buyer	1	buyer_id	A	1	NULL	NULL		BTREE			YES	NULL
+trades	1	idx_trade_buyer	2	status	A	1	NULL	NULL		BTREE			YES	NULL
+trades	1	idx_trade_buyer	3	id	A	1	NULL	NULL		BTREE			YES	NULL
+trades	1	idx_trade_seller	1	seller_id	A	1	NULL	NULL		BTREE			YES	NULL
+trades	1	idx_trade_seller	2	status	A	1	NULL	NULL		BTREE			YES	NULL
+trades	1	idx_trade_seller	3	id	A	1	NULL	NULL		BTREE			YES	NULL
+trades	1	idx_trade_product_status	1	product_id	A	1	NULL	NULL		BTREE			YES	NULL
+trades	1	idx_trade_product_status	2	status	A	1	NULL	NULL		BTREE			YES	NULL
+trades	1	idx_trade_product_status	3	id	A	1	NULL	NULL		BTREE			YES	NULL

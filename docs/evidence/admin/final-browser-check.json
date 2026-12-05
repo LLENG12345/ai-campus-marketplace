@@ -1,0 +1,31 @@
+{
+  "passed": true,
+  "overview": {
+    "userCount": 17,
+    "productCount": 77,
+    "completedTradeCount": 3
+  },
+  "statusTag": "已取消",
+  "consoleWarnings": [],
+  "legacy": [
+    {
+      "id": 17,
+      "status": "RESERVED",
+      "response": 409,
+      "unchanged": true
+    },
+    {
+      "id": 33,
+      "status": "RESERVED",
+      "response": 409,
+      "unchanged": true
+    },
+    {
+      "id": 49,
+      "status": "RESERVED",
+      "response": 409,
+      "unchanged": true
+    }
+  ],
+  "confirmationCancelledWithoutWrite": true
+}

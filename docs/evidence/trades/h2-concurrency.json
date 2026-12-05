@@ -1,0 +1,608 @@
+{
+  "engine": "H2 2.5.252 (2026-09-23)",
+  "cases": [
+    {
+      "engine": "H2 2.5.252 (2026-09-23)",
+      "finalDatabaseState": {
+        "product": {
+          "id": 1,
+          "status": "SOLD",
+          "reserved_trade_id": null
+        },
+        "trades": [
+          {
+            "id": 1,
+            "buyer_id": 2,
+            "status": "COMPLETED",
+            "reason_code": "COMPLETED_BY_BUYER"
+          }
+        ],
+        "history": [
+          {
+            "trade_id": 1,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 2,
+            "reason_code": "APPLIED"
+          },
+          {
+            "trade_id": 1,
+            "from_status": "PENDING",
+            "to_status": "ACCEPTED",
+            "actor_id": 1,
+            "reason_code": "ACCEPTED_BY_SELLER"
+          },
+          {
+            "trade_id": 1,
+            "from_status": "ACCEPTED",
+            "to_status": "COMPLETED",
+            "actor_id": 2,
+            "reason_code": "COMPLETED_BY_BUYER"
+          }
+        ]
+      },
+      "case": "duplicate completion",
+      "detail": [
+        {
+          "status": 409,
+          "connectionId": 13,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 2
+        },
+        {
+          "status": 200,
+          "connectionId": 14,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 2
+        }
+      ]
+    },
+    {
+      "engine": "H2 2.5.252 (2026-09-23)",
+      "finalDatabaseState": {
+        "product": {
+          "id": 3,
+          "status": "RESERVED",
+          "reserved_trade_id": 6
+        },
+        "trades": [
+          {
+            "id": 5,
+            "buyer_id": 12,
+            "status": "REJECTED",
+            "reason_code": "OTHER_APPLICATION_ACCEPTED"
+          },
+          {
+            "id": 6,
+            "buyer_id": 13,
+            "status": "ACCEPTED",
+            "reason_code": "ACCEPTED_BY_SELLER"
+          }
+        ],
+        "history": [
+          {
+            "trade_id": 5,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 12,
+            "reason_code": "APPLIED"
+          },
+          {
+            "trade_id": 6,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 13,
+            "reason_code": "APPLIED"
+          },
+          {
+            "trade_id": 6,
+            "from_status": "PENDING",
+            "to_status": "ACCEPTED",
+            "actor_id": 11,
+            "reason_code": "ACCEPTED_BY_SELLER"
+          },
+          {
+            "trade_id": 5,
+            "from_status": "PENDING",
+            "to_status": "REJECTED",
+            "actor_id": 11,
+            "reason_code": "OTHER_APPLICATION_ACCEPTED"
+          }
+        ]
+      },
+      "case": "two buyers concurrent accept",
+      "detail": [
+        {
+          "status": 409,
+          "connectionId": 14,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 2
+        },
+        {
+          "status": 200,
+          "connectionId": 13,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 2
+        }
+      ]
+    },
+    {
+      "engine": "H2 2.5.252 (2026-09-23)",
+      "finalDatabaseState": {
+        "product": {
+          "id": 4,
+          "status": "ON_SALE",
+          "reserved_trade_id": null
+        },
+        "trades": [
+          {
+            "id": 7,
+            "buyer_id": 17,
+            "status": "PENDING",
+            "reason_code": "APPLIED"
+          },
+          {
+            "id": 8,
+            "buyer_id": 18,
+            "status": "PENDING",
+            "reason_code": "APPLIED"
+          }
+        ],
+        "history": [
+          {
+            "trade_id": 7,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 17,
+            "reason_code": "APPLIED"
+          },
+          {
+            "trade_id": 8,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 18,
+            "reason_code": "APPLIED"
+          }
+        ]
+      },
+      "case": "two buyers apply concurrently",
+      "detail": [
+        {
+          "status": 201,
+          "connectionId": 13,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 2
+        },
+        {
+          "status": 201,
+          "connectionId": 14,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 2
+        }
+      ]
+    },
+    {
+      "engine": "H2 2.5.252 (2026-09-23)",
+      "finalDatabaseState": {
+        "product": {
+          "id": 7,
+          "status": "ON_SALE",
+          "reserved_trade_id": null
+        },
+        "trades": [
+          {
+            "id": 12,
+            "buyer_id": 32,
+            "status": "CANCELLED",
+            "reason_code": "CANCELLED_BY_BUYER"
+          }
+        ],
+        "history": [
+          {
+            "trade_id": 12,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 32,
+            "reason_code": "APPLIED"
+          },
+          {
+            "trade_id": 12,
+            "from_status": "PENDING",
+            "to_status": "ACCEPTED",
+            "actor_id": 31,
+            "reason_code": "ACCEPTED_BY_SELLER"
+          },
+          {
+            "trade_id": 12,
+            "from_status": "ACCEPTED",
+            "to_status": "CANCELLED",
+            "actor_id": 32,
+            "reason_code": "CANCELLED_BY_BUYER"
+          }
+        ]
+      },
+      "case": "concurrent cancellation by both parties",
+      "detail": [
+        {
+          "status": 200,
+          "connectionId": 13,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 2
+        },
+        {
+          "status": 409,
+          "connectionId": 14,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 2
+        }
+      ]
+    },
+    {
+      "engine": "H2 2.5.252 (2026-09-23)",
+      "finalDatabaseState": {
+        "product": {
+          "id": 8,
+          "status": "OFF_SHELF",
+          "reserved_trade_id": null
+        },
+        "trades": [
+          {
+            "id": 13,
+            "buyer_id": 37,
+            "status": "PENDING",
+            "reason_code": "APPLIED"
+          }
+        ],
+        "history": [
+          {
+            "trade_id": 13,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 37,
+            "reason_code": "APPLIED"
+          }
+        ]
+      },
+      "case": "off shelf versus accept",
+      "detail": [
+        {
+          "status": 200,
+          "connectionId": 13,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 2
+        },
+        {
+          "status": 409,
+          "connectionId": 14,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 2
+        }
+      ]
+    },
+    {
+      "engine": "H2 2.5.252 (2026-09-23)",
+      "finalDatabaseState": {
+        "product": {
+          "id": 9,
+          "status": "BLOCKED",
+          "reserved_trade_id": null
+        },
+        "trades": [
+          {
+            "id": 14,
+            "buyer_id": 42,
+            "status": "CANCELLED",
+            "reason_code": "CANCELLED_BY_BUYER"
+          }
+        ],
+        "history": [
+          {
+            "trade_id": 14,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 42,
+            "reason_code": "APPLIED"
+          },
+          {
+            "trade_id": 14,
+            "from_status": "PENDING",
+            "to_status": "ACCEPTED",
+            "actor_id": 41,
+            "reason_code": "ACCEPTED_BY_SELLER"
+          },
+          {
+            "trade_id": 14,
+            "from_status": "ACCEPTED",
+            "to_status": "CANCELLED",
+            "actor_id": 42,
+            "reason_code": "CANCELLED_BY_BUYER"
+          }
+        ]
+      },
+      "case": "blocked cancellation protection",
+      "detail": {
+        "tradeId": 14
+      }
+    },
+    {
+      "engine": "H2 2.5.252 (2026-09-23)",
+      "finalDatabaseState": {
+        "product": {
+          "id": 17,
+          "status": "RESERVED",
+          "reserved_trade_id": 22
+        },
+        "trades": [
+          {
+            "id": 22,
+            "buyer_id": 82,
+            "status": "ACCEPTED",
+            "reason_code": "ACCEPTED_BY_SELLER"
+          }
+        ],
+        "history": [
+          {
+            "trade_id": 22,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 82,
+            "reason_code": "APPLIED"
+          },
+          {
+            "trade_id": 22,
+            "from_status": "PENDING",
+            "to_status": "ACCEPTED",
+            "actor_id": 81,
+            "reason_code": "ACCEPTED_BY_SELLER"
+          }
+        ]
+      },
+      "case": "duplicate accept",
+      "detail": [
+        {
+          "status": 409,
+          "connectionId": 13,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 2
+        },
+        {
+          "status": 200,
+          "connectionId": 14,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 2
+        }
+      ]
+    },
+    {
+      "engine": "H2 2.5.252 (2026-09-23)",
+      "finalDatabaseState": {
+        "product": {
+          "id": 19,
+          "status": "SOLD",
+          "reserved_trade_id": null
+        },
+        "trades": [
+          {
+            "id": 25,
+            "buyer_id": 92,
+            "status": "COMPLETED",
+            "reason_code": "COMPLETED_BY_BUYER"
+          }
+        ],
+        "history": [
+          {
+            "trade_id": 25,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 92,
+            "reason_code": "APPLIED"
+          },
+          {
+            "trade_id": 25,
+            "from_status": "PENDING",
+            "to_status": "ACCEPTED",
+            "actor_id": 91,
+            "reason_code": "ACCEPTED_BY_SELLER"
+          },
+          {
+            "trade_id": 25,
+            "from_status": "ACCEPTED",
+            "to_status": "COMPLETED",
+            "actor_id": 92,
+            "reason_code": "COMPLETED_BY_BUYER"
+          }
+        ]
+      },
+      "case": "normal lifecycle",
+      "detail": {
+        "tradeId": 25
+      }
+    },
+    {
+      "engine": "H2 2.5.252 (2026-09-23)",
+      "finalDatabaseState": {
+        "product": {
+          "id": 22,
+          "status": "ON_SALE",
+          "reserved_trade_id": null
+        },
+        "trades": [
+          {
+            "id": 29,
+            "buyer_id": 107,
+            "status": "PENDING",
+            "reason_code": "APPLIED"
+          }
+        ],
+        "history": [
+          {
+            "trade_id": 29,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 107,
+            "reason_code": "APPLIED"
+          }
+        ]
+      },
+      "case": "concurrent duplicate application",
+      "detail": [
+        {
+          "status": 409,
+          "connectionId": 15,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 2
+        },
+        {
+          "status": 201,
+          "connectionId": 14,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 2
+        },
+        {
+          "status": 409,
+          "connectionId": 13,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 2
+        },
+        {
+          "status": 409,
+          "connectionId": 16,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 2
+        },
+        {
+          "status": 409,
+          "connectionId": 17,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 2
+        },
+        {
+          "status": 409,
+          "connectionId": 18,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 2
+        }
+      ]
+    },
+    {
+      "engine": "H2 2.5.252 (2026-09-23)",
+      "finalDatabaseState": {
+        "product": {
+          "id": 23,
+          "status": "ON_SALE",
+          "reserved_trade_id": null
+        },
+        "trades": [
+          {
+            "id": 30,
+            "buyer_id": 112,
+            "status": "PENDING",
+            "reason_code": "APPLIED"
+          },
+          {
+            "id": 31,
+            "buyer_id": 113,
+            "status": "PENDING",
+            "reason_code": "APPLIED"
+          }
+        ],
+        "history": [
+          {
+            "trade_id": 30,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 112,
+            "reason_code": "APPLIED"
+          },
+          {
+            "trade_id": 31,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 113,
+            "reason_code": "APPLIED"
+          }
+        ]
+      },
+      "case": "history failure full rollback",
+      "detail": {
+        "failedHistoryWrite": 2
+      }
+    },
+    {
+      "engine": "H2 2.5.252 (2026-09-23)",
+      "finalDatabaseState": {
+        "product": {
+          "id": 30,
+          "status": "SOLD",
+          "reserved_trade_id": null
+        },
+        "trades": [
+          {
+            "id": 41,
+            "buyer_id": 147,
+            "status": "COMPLETED",
+            "reason_code": "COMPLETED_BY_BUYER"
+          }
+        ],
+        "history": [
+          {
+            "trade_id": 41,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 147,
+            "reason_code": "APPLIED"
+          },
+          {
+            "trade_id": 41,
+            "from_status": "PENDING",
+            "to_status": "ACCEPTED",
+            "actor_id": 146,
+            "reason_code": "ACCEPTED_BY_SELLER"
+          },
+          {
+            "trade_id": 41,
+            "from_status": "ACCEPTED",
+            "to_status": "COMPLETED",
+            "actor_id": 147,
+            "reason_code": "COMPLETED_BY_BUYER"
+          }
+        ]
+      },
+      "case": "cancel versus complete",
+      "detail": [
+        {
+          "status": 409,
+          "connectionId": 13,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 2
+        },
+        {
+          "status": 200,
+          "connectionId": 14,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 2
+        }
+      ]
+    }
+  ]
+}

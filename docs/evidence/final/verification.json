@@ -1,0 +1,408 @@
+{
+  "date": "2026-12-04",
+  "baseline": "702dd2265c119cc1f7247d02c3b1f7d1b7e5349c",
+  "branch": "feature/round3-search-favorites",
+  "conclusion": "Local P0 technical verification passed; ready for formal handover review; human sign-off and Git actions pending",
+  "mysql": {
+    "total": 117,
+    "passed": 117,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "suites": [
+      {
+        "name": "com.example.marketplace_backend.AdminTradeIntegrationTests",
+        "total": 27,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.example.marketplace_backend.IsolatedDatabaseInitializerTests",
+        "total": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.example.marketplace_backend.MarketplaceBackendApplicationTests",
+        "total": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.example.marketplace_backend.PrivateMessagesIntegrationTests",
+        "total": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.example.marketplace_backend.Round1IntegrationTests",
+        "total": 14,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.example.marketplace_backend.Round2IntegrationTests",
+        "total": 12,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.example.marketplace_backend.Round3IntegrationTests",
+        "total": 18,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.example.marketplace_backend.TradeIntegrationTests",
+        "total": 32,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    ]
+  },
+  "h2": {
+    "total": 117,
+    "passed": 113,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 4,
+    "suites": [
+      {
+        "name": "com.example.marketplace_backend.AdminTradeIntegrationTests",
+        "total": 27,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 2
+      },
+      {
+        "name": "com.example.marketplace_backend.IsolatedDatabaseInitializerTests",
+        "total": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.example.marketplace_backend.MarketplaceBackendApplicationTests",
+        "total": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.example.marketplace_backend.PrivateMessagesIntegrationTests",
+        "total": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.example.marketplace_backend.Round1IntegrationTests",
+        "total": 14,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.example.marketplace_backend.Round2IntegrationTests",
+        "total": 12,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.example.marketplace_backend.Round3IntegrationTests",
+        "total": 18,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.example.marketplace_backend.TradeIntegrationTests",
+        "total": 32,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 2
+      }
+    ]
+  },
+  "mysqlOnlyTests": [
+    {
+      "suite": "TradeIntegrationTests",
+      "name": "realMysqlCheckFailureAfterReservedAndAcceptedRollsBackEverything",
+      "executed": true,
+      "passed": true
+    },
+    {
+      "suite": "TradeIntegrationTests",
+      "name": "mysqlGeneratedGuardsAndForeignKeysRejectDirectBypass",
+      "executed": true,
+      "passed": true
+    },
+    {
+      "suite": "AdminTradeIntegrationTests",
+      "name": "realMysqlHistoryFailureRollsBackAnAlreadyFlushedClosureAndBlockedProduct",
+      "executed": true,
+      "passed": true
+    },
+    {
+      "suite": "AdminTradeIntegrationTests",
+      "name": "realMysqlAuditFailureRollsBackFlushedReservationClosureAndHistory",
+      "executed": true,
+      "passed": true
+    }
+  ],
+  "mysqlConcurrencyGroups": 17,
+  "realMysqlCheckRollbacks": 3,
+  "frontendRaceRegressions": 2,
+  "frontendBuild": "passed; existing chunk size warning",
+  "e2e": {
+    "passed": true,
+    "checks": [
+      "UI register three ordinary accounts; all four roles log in to home",
+      "UI profile maintenance; admin category creation, disable and restore with actual public category results",
+      "UI product upload, publish, edit title/price, off shelf and relist; actual guest visibility follows",
+      "Guest UI keyword/price/condition/category combination, ascending sort and real page 2",
+      "UI favorite/remove/re-add, two-buyer applications, seller acceptance, other request closure, buyer completion, both parties snapshot/history, SOLD favorite summary",
+      "UI accepted cancellation restores availability; admin ON_SALE and RESERVED blocking closes active trades with histories; cancel/complete/relist cannot restore blocked",
+      "Actual private text sent/received from historical trade, original conversation reused",
+      "Direct admin API and router denial, unrelated private trade and conversation denial",
+      "Admin transaction status/product/ID filters, read-only detail and page 2; UI disable/restore user invalidates old session and requires login",
+      "Original audit page, real overview cards, profile entries and 390px trade detail without overflow"
+    ],
+    "products": {
+      "main": 27,
+      "cancel": 28,
+      "pendingBlock": 29,
+      "reservedBlock": 30
+    },
+    "trades": {
+      "main": [
+        22,
+        23
+      ],
+      "cancel": 24,
+      "pendingBlock": [
+        25,
+        26
+      ],
+      "reservedBlock": [
+        27,
+        28
+      ]
+    },
+    "overview": {
+      "userCount": 10,
+      "productCount": 44,
+      "completedTradeCount": 2
+    },
+    "pageErrors": [],
+    "consoleWarnings": []
+  },
+  "freshDatabase": {
+    "instancePort": 3318,
+    "schema": "round3_p0_acceptance",
+    "tables": 11,
+    "initialUsers": 0,
+    "initialProducts": 0,
+    "initialTrades": 0,
+    "initialCategories": 10,
+    "jpaValidateStartup": true,
+    "oldConfigImportDisabled": true
+  },
+  "consistency": {
+    "checks": 37,
+    "acceptance": {
+      "reserved_requires_one_matching_accepted": 0,
+      "accepted_requires_matching_reserved": 0,
+      "blocked_has_active_trade": 0,
+      "blocked_keeps_reservation": 0,
+      "sold_requires_one_completed_trade": 0,
+      "completed_requires_sold": 0,
+      "pending_requires_available_product": 0,
+      "trade_seller_mismatch_or_self_purchase": 0,
+      "duplicate_active_buyer": 0,
+      "multiple_accepted_per_product": 0,
+      "invalid_reservation_status": 0,
+      "missing_or_duplicate_initial_history": 0,
+      "latest_history_differs_from_trade": 0,
+      "history_chain_broken": 0,
+      "illegal_history_transition": 0,
+      "orphan_trade_product": 0,
+      "orphan_trade_buyer": 0,
+      "orphan_trade_seller": 0,
+      "orphan_trade_history": 0,
+      "orphan_history_actor": 0,
+      "orphan_product_seller": 0,
+      "orphan_product_category": 0,
+      "orphan_favorite_product": 0,
+      "orphan_favorite_user": 0,
+      "orphan_product_image": 0,
+      "orphan_image_file": 0,
+      "image_owned_by_another_seller": 0,
+      "orphan_audit_admin": 0,
+      "orphan_file_owner": 0,
+      "orphan_avatar_file": 0,
+      "avatar_owner_or_deleted_file": 0,
+      "product_references_deleted_image": 0,
+      "orphan_conversation_participant": 0,
+      "orphan_message_conversation_or_sender": 0,
+      "message_sender_not_a_participant": 0,
+      "invalid_conversation_last_message": 0,
+      "invalid_conversation_read_cursor": 0
+    },
+    "test": {
+      "reserved_requires_one_matching_accepted": 0,
+      "accepted_requires_matching_reserved": 0,
+      "blocked_has_active_trade": 0,
+      "blocked_keeps_reservation": 0,
+      "sold_requires_one_completed_trade": 0,
+      "completed_requires_sold": 0,
+      "pending_requires_available_product": 0,
+      "trade_seller_mismatch_or_self_purchase": 0,
+      "duplicate_active_buyer": 0,
+      "multiple_accepted_per_product": 0,
+      "invalid_reservation_status": 0,
+      "missing_or_duplicate_initial_history": 0,
+      "latest_history_differs_from_trade": 0,
+      "history_chain_broken": 0,
+      "illegal_history_transition": 0,
+      "orphan_trade_product": 0,
+      "orphan_trade_buyer": 0,
+      "orphan_trade_seller": 0,
+      "orphan_trade_history": 0,
+      "orphan_history_actor": 0,
+      "orphan_product_seller": 0,
+      "orphan_product_category": 0,
+      "orphan_favorite_product": 0,
+      "orphan_favorite_user": 0,
+      "orphan_product_image": 0,
+      "orphan_image_file": 0,
+      "image_owned_by_another_seller": 0,
+      "orphan_audit_admin": 0,
+      "orphan_file_owner": 0,
+      "orphan_avatar_file": 0,
+      "avatar_owner_or_deleted_file": 0,
+      "product_references_deleted_image": 0,
+      "orphan_conversation_participant": 0,
+      "orphan_message_conversation_or_sender": 0,
+      "message_sender_not_a_participant": 0,
+      "invalid_conversation_last_message": 0,
+      "invalid_conversation_read_cursor": 0
+    },
+    "legacy": {
+      "reserved_requires_one_matching_accepted": 3,
+      "accepted_requires_matching_reserved": 0,
+      "blocked_has_active_trade": 0,
+      "blocked_keeps_reservation": 0,
+      "sold_requires_one_completed_trade": 3,
+      "completed_requires_sold": 0,
+      "pending_requires_available_product": 0,
+      "trade_seller_mismatch_or_self_purchase": 0,
+      "duplicate_active_buyer": 0,
+      "multiple_accepted_per_product": 0,
+      "invalid_reservation_status": 0,
+      "missing_or_duplicate_initial_history": 0,
+      "latest_history_differs_from_trade": 0,
+      "history_chain_broken": 0,
+      "illegal_history_transition": 0,
+      "orphan_trade_product": 0,
+      "orphan_trade_buyer": 0,
+      "orphan_trade_seller": 0,
+      "orphan_trade_history": 0,
+      "orphan_history_actor": 0,
+      "orphan_product_seller": 0,
+      "orphan_product_category": 0,
+      "orphan_favorite_product": 0,
+      "orphan_favorite_user": 0,
+      "orphan_product_image": 0,
+      "orphan_image_file": 0,
+      "image_owned_by_another_seller": 0,
+      "orphan_audit_admin": 0,
+      "orphan_file_owner": 0,
+      "orphan_avatar_file": 0,
+      "avatar_owner_or_deleted_file": 0,
+      "product_references_deleted_image": 0,
+      "orphan_conversation_participant": 0,
+      "orphan_message_conversation_or_sender": 0,
+      "message_sender_not_a_participant": 0,
+      "invalid_conversation_last_message": 0,
+      "invalid_conversation_read_cursor": 0
+    },
+    "legacyReserved": [
+      17,
+      33,
+      49
+    ],
+    "legacySold": [
+      18,
+      34,
+      50
+    ],
+    "legacyBusinessDataModified": false
+  },
+  "performance": {
+    "products": 50000,
+    "sellers": 100,
+    "disabledSellers": 10,
+    "imageMetadata": 50000,
+    "measuredRequests": 480,
+    "warmups": 20,
+    "concurrency": [
+      1,
+      4
+    ],
+    "pageSize": 20,
+    "errors": 0,
+    "totalSql": 2500,
+    "sqlPerRequest": 5,
+    "comparison": "current only"
+  },
+  "migrations001to006Unchanged": true,
+  "migrationHashes": {
+    "backend/database/001_users_and_admin_logs.sql": "30cfbaf8277c8f76f6ad342560b945f75c1ab3a26169d46c193a6d8ed9e129f5",
+    "backend/database/002_catalog_and_files.sql": "858e02305356512e8e02226bef4470ac741c75a415842a705e91936008d9d2a0",
+    "backend/database/003_private_messages.sql": "08f4a90d852111fd6990646db7066bf5ab5f1ac85bb7775824bf2131f7118b89",
+    "backend/database/004_favorites_and_search.sql": "c00933b3e95978cca4e70d6d824769b6fb7a9e847e6c5f75500b3593e6e9c22d",
+    "backend/database/005_trades_and_history.sql": "5ffea954c7c39decefb8b18dc59db808771783af0a596090fb685d6eb17f6aae",
+    "backend/database/006_trade_history_and_reservation_guards.sql": "e8984c5853921ea20e581292b8a8c548e6d18f17402a8848e6444963875442ec"
+  },
+  "commitCreated": false,
+  "pushPerformed": false,
+  "remoteCiExecuted": false,
+  "notVerified": [
+    "remote CI",
+    "production deployment",
+    "multi-instance deployment",
+    "long-duration capacity/deadlock stress",
+    "disaster recovery",
+    "formal human handover sign-off"
+  ],
+  "baselineScriptComparison": {
+    "backend/database/001_users_and_admin_logs.sql": {
+      "workingSha256": "30cfbaf8277c8f76f6ad342560b945f75c1ab3a26169d46c193a6d8ed9e129f5",
+      "gitBlobSha256": "14b1a50e75aa722a2febadb2e5afb4670c7ba926737fd222b11989e550b7c67e",
+      "normalizedContentEqual": true,
+      "workingBytesUnchangedSinceReview": true
+    },
+    "backend/database/002_catalog_and_files.sql": {
+      "workingSha256": "858e02305356512e8e02226bef4470ac741c75a415842a705e91936008d9d2a0",
+      "gitBlobSha256": "a4358de512528c0dbf80a55ab1e8656d311f2742b9f5ccb8460c5de323e88ac8",
+      "normalizedContentEqual": true,
+      "workingBytesUnchangedSinceReview": true
+    },
+    "backend/database/003_private_messages.sql": {
+      "workingSha256": "08f4a90d852111fd6990646db7066bf5ab5f1ac85bb7775824bf2131f7118b89",
+      "gitBlobSha256": "d99b9e826c0cf4dfcbb9581bc05c6408a4d1f694127b9cfa529f126d1093b8be",
+      "normalizedContentEqual": true,
+      "workingBytesUnchangedSinceReview": true
+    }
+  }
+}

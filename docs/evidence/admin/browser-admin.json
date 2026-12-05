@@ -1,0 +1,112 @@
+{
+  "run": "后台验收72323228",
+  "checks": [
+    "ON_SALE actual admin UI block cancels two pending applications with reason and two history entries",
+    "RESERVED actual UI block cancels accepted trade, preserves rejected request, shows reason/timeline; cancel/relist/duplicate conflict; guest product/image and favorite privacy enforced",
+    "admin related-product filters, ID filter, read-only snapshot/history, party privacy; full buyer/seller completion still works; overview card values match real API",
+    "seller off-shelf confirmation closes pending request and relist never resurrects it; blocked historical trade reuses private message with actual send/receive; three profile entries work",
+    "admin actual page 2, existing audit page shows violation reason; overview 390px no horizontal overflow"
+  ],
+  "pageErrors": [],
+  "products": {
+    "pending": 74,
+    "reserved": 75,
+    "completed": 76,
+    "offShelf": 77
+  },
+  "trades": {
+    "pending": [
+      31,
+      32
+    ],
+    "reserved": [
+      33,
+      34
+    ],
+    "completed": 35,
+    "offShelf": 36
+  },
+  "http": [
+    {
+      "method": "GET",
+      "path": "/api/admin/products",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/products/74/block",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/products",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/products",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/products/75/block",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/products",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/trades",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/trades",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/trades/33",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/trades",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/trades",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/overview",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/trades",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/trades",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/overview",
+      "status": 200
+    }
+  ],
+  "overview": {
+    "userCount": 17,
+    "productCount": 77,
+    "completedTradeCount": 3
+  },
+  "passed": true
+}

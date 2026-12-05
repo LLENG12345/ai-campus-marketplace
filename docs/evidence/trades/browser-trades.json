@@ -1,0 +1,23 @@
+{
+  "run": "交易验收63730790",
+  "checks": [
+    "two buyers submit actual UI purchase notes; product remains ON_SALE",
+    "seller accepts via confirmation; other buyer rejected with history; RESERVED detail/image stay private and admin block remains closed",
+    "trade contact opens the same existing private conversation for both parties after reservation; actual text sent and received",
+    "buyer confirms actual UI completion; SOLD + three timeline events; duplicate completion 409; favorite retains SOLD summary",
+    "another buyer and unrelated admin cannot read the private trade",
+    "seller rejection reason persists; new application accepted then cancelled via UI; product publicly ON_SALE again",
+    "profile entry, purchase page 2, pending withdrawal, 390px trade detail and purchase list without overflow",
+    "guest purchase entry uses existing login flow"
+  ],
+  "pageErrors": [],
+  "productId": 53,
+  "tradeIds": {
+    "firstBuyer": 1,
+    "secondBuyer": 2,
+    "rejected": 3,
+    "cancelled": 4,
+    "withdrawn": 5
+  },
+  "passed": true
+}

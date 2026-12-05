@@ -1,4 +1,4 @@
-name: Round 1 verification
+name: Marketplace verification
 
 on:
   pull_request:
@@ -57,13 +57,23 @@ jobs:
           mysql -h 127.0.0.1 -u root private_message_test < backend/database/001_users_and_admin_logs.sql
           mysql -h 127.0.0.1 -u root private_message_test < backend/database/002_catalog_and_files.sql
           mysql -h 127.0.0.1 -u root private_message_test < backend/database/003_private_messages.sql
+          mysql -h 127.0.0.1 -u root -e 'CREATE DATABASE round3_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci'
+          for migration in backend/database/00{1,2,3}_*.sql; do
+            mysql -h 127.0.0.1 -u root round3_test < "$migration"
+          done
+          for database in marketplace_db round1_test round2_test private_message_test round3_test; do
+            mysql -h 127.0.0.1 -u root "$database" < backend/database/004_favorites_and_search.sql
+            mysql -h 127.0.0.1 -u root "$database" < backend/database/005_trades_and_history.sql
+            mysql -h 127.0.0.1 -u root "$database" < backend/database/006_trade_history_and_reservation_guards.sql
+            mysql -h 127.0.0.1 -u root "$database" < backend/database/007_message_idempotency_and_trade_status_index.sql
+          done
       - name: Context, connection and H2 business tests
         working-directory: backend
         run: sh mvnw --batch-mode test
       - name: Business tests on MySQL schema
         working-directory: backend
         env:
-          TEST_DB_URL: jdbc:mysql://127.0.0.1:3306/round1_test?connectionTimeZone=Asia/Shanghai&characterEncoding=UTF-8
+          TEST_DB_URL: jdbc:mysql://127.0.0.1:3306/round1_test?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&characterEncoding=UTF-8
           TEST_DB_DRIVER: com.mysql.cj.jdbc.Driver
           TEST_DB_USERNAME: root
           TEST_DB_PASSWORD: ${{ github.run_id }}
@@ -72,7 +82,7 @@ jobs:
       - name: Catalog and file tests on MySQL schema
         working-directory: backend
         env:
-          ROUND2_TEST_DB_URL: jdbc:mysql://127.0.0.1:3306/round2_test?connectionTimeZone=Asia/Shanghai&characterEncoding=UTF-8
+          ROUND2_TEST_DB_URL: jdbc:mysql://127.0.0.1:3306/round2_test?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&characterEncoding=UTF-8
           TEST_DB_DRIVER: com.mysql.cj.jdbc.Driver
           TEST_DB_USERNAME: root
           TEST_DB_PASSWORD: ${{ github.run_id }}
@@ -81,7 +91,7 @@ jobs:
       - name: Private message tests on MySQL schema
         working-directory: backend
         env:
-          DM_TEST_DB_URL: jdbc:mysql://127.0.0.1:3306/private_message_test?connectionTimeZone=Asia/Shanghai&characterEncoding=UTF-8
+          DM_TEST_DB_URL: jdbc:mysql://127.0.0.1:3306/private_message_test?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&characterEncoding=UTF-8
           TEST_DB_DRIVER: com.mysql.cj.jdbc.Driver
           TEST_DB_USERNAME: root
           TEST_DB_PASSWORD: ${{ github.run_id }}
@@ -92,3 +102,26 @@ jobs:
         run: |
           npm ci
           npm run build
+      - name: Search and favorite tests on MySQL schema
+        working-directory: backend
+        env:
+          ROUND3_TEST_DB_URL: jdbc:mysql://127.0.0.1:3306/round3_test?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&characterEncoding=UTF-8
+          TEST_DB_DRIVER: com.mysql.cj.jdbc.Driver
+          TEST_DB_USERNAME: root
+          TEST_DB_PASSWORD: ${{ github.run_id }}
+          TEST_DDL_AUTO: none
+        run: sh mvnw --batch-mode -Dtest=Round3IntegrationTests test
+      - name: Trade and admin cross-module transactions and concurrency on MySQL
+        working-directory: backend
+        env:
+          ROUND3_TEST_DB_URL: jdbc:mysql://127.0.0.1:3306/round3_test?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&characterEncoding=UTF-8
+          TEST_DB_DRIVER: com.mysql.cj.jdbc.Driver
+          TEST_DB_USERNAME: root
+          TEST_DB_PASSWORD: ${{ github.run_id }}
+          TEST_DDL_AUTO: none
+        run: sh mvnw --batch-mode -Dtest=TradeIntegrationTests,AdminTradeIntegrationTests,Round3ReviewRegressionTests,ReviewFixIntegrationTests,DeadlockRegressionIntegrationTests test
+      - name: Verify database consistency audit
+        run: |
+          out=$(mysql -h 127.0.0.1 -u root -N -B round3_test < backend/tools/check-consistency.sql)
+          echo "$out"
+          echo "$out" | awk '$2 != 0 { exit 1 }'

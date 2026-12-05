@@ -1,0 +1,732 @@
+{
+  "cases": [
+    {
+      "finalDatabaseState": {
+        "product": {
+          "id": 625,
+          "status": "SOLD",
+          "reserved_trade_id": null
+        },
+        "trades": [
+          {
+            "id": 139,
+            "buyer_id": 1051,
+            "status": "COMPLETED",
+            "reason_code": "COMPLETED_BY_BUYER"
+          }
+        ],
+        "history": [
+          {
+            "trade_id": 139,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 1051,
+            "reason_code": "APPLIED"
+          },
+          {
+            "trade_id": 139,
+            "from_status": "PENDING",
+            "to_status": "ACCEPTED",
+            "actor_id": 1050,
+            "reason_code": "ACCEPTED_BY_SELLER"
+          },
+          {
+            "trade_id": 139,
+            "from_status": "ACCEPTED",
+            "to_status": "COMPLETED",
+            "actor_id": 1051,
+            "reason_code": "COMPLETED_BY_BUYER"
+          }
+        ]
+      },
+      "engine": "MySQL 8.4.13",
+      "detail": [
+        {
+          "status": 409,
+          "connectionId": 2174,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 4
+        },
+        {
+          "status": 200,
+          "connectionId": 2173,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 4
+        }
+      ],
+      "case": "duplicate completion"
+    },
+    {
+      "finalDatabaseState": {
+        "product": {
+          "id": 627,
+          "status": "RESERVED",
+          "reserved_trade_id": 143
+        },
+        "trades": [
+          {
+            "id": 143,
+            "buyer_id": 1061,
+            "status": "ACCEPTED",
+            "reason_code": "ACCEPTED_BY_SELLER"
+          },
+          {
+            "id": 144,
+            "buyer_id": 1062,
+            "status": "REJECTED",
+            "reason_code": "OTHER_APPLICATION_ACCEPTED"
+          }
+        ],
+        "history": [
+          {
+            "trade_id": 143,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 1061,
+            "reason_code": "APPLIED"
+          },
+          {
+            "trade_id": 144,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 1062,
+            "reason_code": "APPLIED"
+          },
+          {
+            "trade_id": 143,
+            "from_status": "PENDING",
+            "to_status": "ACCEPTED",
+            "actor_id": 1060,
+            "reason_code": "ACCEPTED_BY_SELLER"
+          },
+          {
+            "trade_id": 144,
+            "from_status": "PENDING",
+            "to_status": "REJECTED",
+            "actor_id": 1060,
+            "reason_code": "OTHER_APPLICATION_ACCEPTED"
+          }
+        ]
+      },
+      "engine": "MySQL 8.4.13",
+      "detail": [
+        {
+          "status": 200,
+          "connectionId": 2173,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 4
+        },
+        {
+          "status": 409,
+          "connectionId": 2174,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 4
+        }
+      ],
+      "case": "two buyers concurrent accept"
+    },
+    {
+      "finalDatabaseState": {
+        "product": {
+          "id": 628,
+          "status": "ON_SALE",
+          "reserved_trade_id": null
+        },
+        "trades": [
+          {
+            "id": 145,
+            "buyer_id": 1067,
+            "status": "PENDING",
+            "reason_code": "APPLIED"
+          },
+          {
+            "id": 146,
+            "buyer_id": 1066,
+            "status": "PENDING",
+            "reason_code": "APPLIED"
+          }
+        ],
+        "history": [
+          {
+            "trade_id": 145,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 1067,
+            "reason_code": "APPLIED"
+          },
+          {
+            "trade_id": 146,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 1066,
+            "reason_code": "APPLIED"
+          }
+        ]
+      },
+      "engine": "MySQL 8.4.13",
+      "detail": [
+        {
+          "status": 201,
+          "connectionId": 2173,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 4
+        },
+        {
+          "status": 201,
+          "connectionId": 2174,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 4
+        }
+      ],
+      "case": "two buyers apply concurrently"
+    },
+    {
+      "finalDatabaseState": {
+        "product": {
+          "id": 629,
+          "status": "RESERVED",
+          "reserved_trade_id": 147
+        },
+        "trades": [
+          {
+            "id": 147,
+            "buyer_id": 1071,
+            "status": "ACCEPTED",
+            "reason_code": "ACCEPTED_BY_SELLER"
+          },
+          {
+            "id": 148,
+            "buyer_id": 1072,
+            "status": "REJECTED",
+            "reason_code": "OTHER_APPLICATION_ACCEPTED"
+          }
+        ],
+        "history": [
+          {
+            "trade_id": 147,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 1071,
+            "reason_code": "APPLIED"
+          },
+          {
+            "trade_id": 148,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 1072,
+            "reason_code": "APPLIED"
+          },
+          {
+            "trade_id": 147,
+            "from_status": "PENDING",
+            "to_status": "ACCEPTED",
+            "actor_id": 1070,
+            "reason_code": "ACCEPTED_BY_SELLER"
+          },
+          {
+            "trade_id": 148,
+            "from_status": "PENDING",
+            "to_status": "REJECTED",
+            "actor_id": 1070,
+            "reason_code": "OTHER_APPLICATION_ACCEPTED"
+          },
+          {
+            "trade_id": 150,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 1071,
+            "reason_code": "APPLIED"
+          }
+        ]
+      },
+      "engine": "MySQL 8.4.13",
+      "detail": {
+        "guardsRejected": 4
+      },
+      "case": "MySQL uniqueness and reservation ownership constraints"
+    },
+    {
+      "finalDatabaseState": {
+        "product": {
+          "id": 633,
+          "status": "ON_SALE",
+          "reserved_trade_id": null
+        },
+        "trades": [
+          {
+            "id": 154,
+            "buyer_id": 1086,
+            "status": "CANCELLED",
+            "reason_code": "CANCELLED_BY_BUYER"
+          }
+        ],
+        "history": [
+          {
+            "trade_id": 154,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 1086,
+            "reason_code": "APPLIED"
+          },
+          {
+            "trade_id": 154,
+            "from_status": "PENDING",
+            "to_status": "ACCEPTED",
+            "actor_id": 1085,
+            "reason_code": "ACCEPTED_BY_SELLER"
+          },
+          {
+            "trade_id": 154,
+            "from_status": "ACCEPTED",
+            "to_status": "CANCELLED",
+            "actor_id": 1086,
+            "reason_code": "CANCELLED_BY_BUYER"
+          }
+        ]
+      },
+      "engine": "MySQL 8.4.13",
+      "detail": [
+        {
+          "status": 200,
+          "connectionId": 2173,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 4
+        },
+        {
+          "status": 409,
+          "connectionId": 2174,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 4
+        }
+      ],
+      "case": "concurrent cancellation by both parties"
+    },
+    {
+      "finalDatabaseState": {
+        "product": {
+          "id": 634,
+          "status": "OFF_SHELF",
+          "reserved_trade_id": null
+        },
+        "trades": [
+          {
+            "id": 155,
+            "buyer_id": 1091,
+            "status": "PENDING",
+            "reason_code": "APPLIED"
+          }
+        ],
+        "history": [
+          {
+            "trade_id": 155,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 1091,
+            "reason_code": "APPLIED"
+          }
+        ]
+      },
+      "engine": "MySQL 8.4.13",
+      "detail": [
+        {
+          "status": 200,
+          "connectionId": 2174,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 4
+        },
+        {
+          "status": 409,
+          "connectionId": 2173,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 4
+        }
+      ],
+      "case": "off shelf versus accept"
+    },
+    {
+      "finalDatabaseState": {
+        "product": {
+          "id": 635,
+          "status": "BLOCKED",
+          "reserved_trade_id": null
+        },
+        "trades": [
+          {
+            "id": 156,
+            "buyer_id": 1096,
+            "status": "CANCELLED",
+            "reason_code": "CANCELLED_BY_BUYER"
+          }
+        ],
+        "history": [
+          {
+            "trade_id": 156,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 1096,
+            "reason_code": "APPLIED"
+          },
+          {
+            "trade_id": 156,
+            "from_status": "PENDING",
+            "to_status": "ACCEPTED",
+            "actor_id": 1095,
+            "reason_code": "ACCEPTED_BY_SELLER"
+          },
+          {
+            "trade_id": 156,
+            "from_status": "ACCEPTED",
+            "to_status": "CANCELLED",
+            "actor_id": 1096,
+            "reason_code": "CANCELLED_BY_BUYER"
+          }
+        ]
+      },
+      "engine": "MySQL 8.4.13",
+      "detail": {
+        "tradeId": 156
+      },
+      "case": "blocked cancellation protection"
+    },
+    {
+      "finalDatabaseState": {
+        "product": {
+          "id": 643,
+          "status": "RESERVED",
+          "reserved_trade_id": 164
+        },
+        "trades": [
+          {
+            "id": 164,
+            "buyer_id": 1136,
+            "status": "ACCEPTED",
+            "reason_code": "ACCEPTED_BY_SELLER"
+          }
+        ],
+        "history": [
+          {
+            "trade_id": 164,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 1136,
+            "reason_code": "APPLIED"
+          },
+          {
+            "trade_id": 164,
+            "from_status": "PENDING",
+            "to_status": "ACCEPTED",
+            "actor_id": 1135,
+            "reason_code": "ACCEPTED_BY_SELLER"
+          }
+        ]
+      },
+      "engine": "MySQL 8.4.13",
+      "detail": [
+        {
+          "status": 409,
+          "connectionId": 2173,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 4
+        },
+        {
+          "status": 200,
+          "connectionId": 2174,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 4
+        }
+      ],
+      "case": "duplicate accept"
+    },
+    {
+      "finalDatabaseState": {
+        "product": {
+          "id": 645,
+          "status": "SOLD",
+          "reserved_trade_id": null
+        },
+        "trades": [
+          {
+            "id": 167,
+            "buyer_id": 1146,
+            "status": "COMPLETED",
+            "reason_code": "COMPLETED_BY_BUYER"
+          }
+        ],
+        "history": [
+          {
+            "trade_id": 167,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 1146,
+            "reason_code": "APPLIED"
+          },
+          {
+            "trade_id": 167,
+            "from_status": "PENDING",
+            "to_status": "ACCEPTED",
+            "actor_id": 1145,
+            "reason_code": "ACCEPTED_BY_SELLER"
+          },
+          {
+            "trade_id": 167,
+            "from_status": "ACCEPTED",
+            "to_status": "COMPLETED",
+            "actor_id": 1146,
+            "reason_code": "COMPLETED_BY_BUYER"
+          }
+        ]
+      },
+      "engine": "MySQL 8.4.13",
+      "detail": {
+        "tradeId": 167
+      },
+      "case": "normal lifecycle"
+    },
+    {
+      "finalDatabaseState": {
+        "product": {
+          "id": 648,
+          "status": "ON_SALE",
+          "reserved_trade_id": null
+        },
+        "trades": [
+          {
+            "id": 171,
+            "buyer_id": 1161,
+            "status": "PENDING",
+            "reason_code": "APPLIED"
+          }
+        ],
+        "history": [
+          {
+            "trade_id": 171,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 1161,
+            "reason_code": "APPLIED"
+          }
+        ]
+      },
+      "engine": "MySQL 8.4.13",
+      "detail": [
+        {
+          "status": 409,
+          "connectionId": 2174,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 4
+        },
+        {
+          "status": 201,
+          "connectionId": 2173,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 4
+        },
+        {
+          "status": 409,
+          "connectionId": 2175,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 4
+        },
+        {
+          "status": 409,
+          "connectionId": 2176,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 4
+        },
+        {
+          "status": 409,
+          "connectionId": 2178,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 4
+        },
+        {
+          "status": 409,
+          "connectionId": 2177,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 4
+        }
+      ],
+      "case": "concurrent duplicate application"
+    },
+    {
+      "finalDatabaseState": {
+        "product": {
+          "id": 649,
+          "status": "ON_SALE",
+          "reserved_trade_id": null
+        },
+        "trades": [
+          {
+            "id": 172,
+            "buyer_id": 1166,
+            "status": "PENDING",
+            "reason_code": "APPLIED"
+          },
+          {
+            "id": 173,
+            "buyer_id": 1167,
+            "status": "PENDING",
+            "reason_code": "APPLIED"
+          }
+        ],
+        "history": [
+          {
+            "trade_id": 172,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 1166,
+            "reason_code": "APPLIED"
+          },
+          {
+            "trade_id": 173,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 1167,
+            "reason_code": "APPLIED"
+          }
+        ]
+      },
+      "engine": "MySQL 8.4.13",
+      "detail": {
+        "failedHistoryWrite": 2
+      },
+      "case": "history failure full rollback"
+    },
+    {
+      "finalDatabaseState": {
+        "product": {
+          "id": 651,
+          "status": "ON_SALE",
+          "reserved_trade_id": null
+        },
+        "trades": [
+          {
+            "id": 176,
+            "buyer_id": 1176,
+            "status": "PENDING",
+            "reason_code": "APPLIED"
+          },
+          {
+            "id": 177,
+            "buyer_id": 1177,
+            "status": "PENDING",
+            "reason_code": "APPLIED"
+          }
+        ],
+        "history": [
+          {
+            "trade_id": 176,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 1176,
+            "reason_code": "APPLIED"
+          },
+          {
+            "trade_id": 177,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 1177,
+            "reason_code": "APPLIED"
+          }
+        ]
+      },
+      "engine": "MySQL 8.4.13",
+      "detail": {
+        "response": 409,
+        "constraint": "ck_trade_test_fail_other",
+        "executedSql": [
+          "select u1_0.id,u1_0.avatar_file_id,u1_0.contact,u1_0.created_at,u1_0.email,u1_0.enabled,u1_0.nickname,u1_0.password_hash,u1_0.role,u1_0.school,u1_0.session_version,u1_0.updated_at,u1_0.username from users u1_0 where u1_0.id=?",
+          "select t1_0.product_id,t1_0.buyer_id,t1_0.seller_id from trades t1_0 where t1_0.id=?",
+          "select p1_0.id,p1_0.category_id,p1_0.item_condition,p1_0.created_at,p1_0.deleted,p1_0.description,p1_0.location,p1_0.original_price,p1_0.price,p1_0.reserved_trade_id,p1_0.seller_id,p1_0.status,p1_0.title,p1_0.updated_at,p1_0.version from products p1_0 where p1_0.id=? for update of p1_0",
+          "select t1_0.id,t1_0.accepted_at,t1_0.accepted_product_id,t1_0.active_buyer_id,t1_0.agreed_price,t1_0.buyer_id,t1_0.buyer_note,t1_0.category_name,t1_0.completed_at,t1_0.created_at,t1_0.ended_at,t1_0.item_condition,t1_0.location,t1_0.product_id,t1_0.product_title,t1_0.product_version,t1_0.reason,t1_0.reason_code,t1_0.seller_id,t1_0.status,t1_0.updated_at from trades t1_0 where t1_0.id=? for update of t1_0",
+          "select u1_0.id,u1_0.avatar_file_id,u1_0.contact,u1_0.created_at,u1_0.email,u1_0.enabled,u1_0.nickname,u1_0.password_hash,u1_0.role,u1_0.school,u1_0.session_version,u1_0.updated_at,u1_0.username from users u1_0 where u1_0.id=? for share of u1_0",
+          "select u1_0.id,u1_0.avatar_file_id,u1_0.contact,u1_0.created_at,u1_0.email,u1_0.enabled,u1_0.nickname,u1_0.password_hash,u1_0.role,u1_0.school,u1_0.session_version,u1_0.updated_at,u1_0.username from users u1_0 where u1_0.id=? for share of u1_0",
+          "select p1_0.id,p1_0.category_id,p1_0.item_condition,p1_0.created_at,p1_0.deleted,p1_0.description,p1_0.location,p1_0.original_price,p1_0.price,p1_0.reserved_trade_id,p1_0.seller_id,p1_0.status,p1_0.title,p1_0.updated_at,p1_0.version from products p1_0 where p1_0.id=? for update of p1_0",
+          "insert into trade_status_history (actor_id,created_at,from_status,reason,reason_code,to_status,trade_id) values (?,?,?,?,?,?,?)",
+          "update products set category_id=?,item_condition=?,deleted=?,description=?,location=?,original_price=?,price=?,reserved_trade_id=?,seller_id=?,status=?,title=?,updated_at=?,version=? where id=? and version=?",
+          "update trades set accepted_at=?,completed_at=?,ended_at=?,reason=?,reason_code=?,status=?,updated_at=? where id=?",
+          "select t1_0.id,t1_0.accepted_at,t1_0.accepted_product_id,t1_0.active_buyer_id,t1_0.agreed_price,t1_0.buyer_id,t1_0.buyer_note,t1_0.category_name,t1_0.completed_at,t1_0.created_at,t1_0.ended_at,t1_0.item_condition,t1_0.location,t1_0.product_id,t1_0.product_title,t1_0.product_version,t1_0.reason,t1_0.reason_code,t1_0.seller_id,t1_0.status,t1_0.updated_at from trades t1_0 where t1_0.product_id=? and t1_0.status='pending' and t1_0.id<>? order by t1_0.id for update of t1_0",
+          "insert into trade_status_history (actor_id,created_at,from_status,reason,reason_code,to_status,trade_id) values (?,?,?,?,?,?,?)"
+        ]
+      },
+      "case": "real MySQL CHECK rollback after persisted reservation/acceptance"
+    },
+    {
+      "finalDatabaseState": {
+        "product": {
+          "id": 657,
+          "status": "SOLD",
+          "reserved_trade_id": null
+        },
+        "trades": [
+          {
+            "id": 185,
+            "buyer_id": 1206,
+            "status": "COMPLETED",
+            "reason_code": "COMPLETED_BY_BUYER"
+          }
+        ],
+        "history": [
+          {
+            "trade_id": 185,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 1206,
+            "reason_code": "APPLIED"
+          },
+          {
+            "trade_id": 185,
+            "from_status": "PENDING",
+            "to_status": "ACCEPTED",
+            "actor_id": 1205,
+            "reason_code": "ACCEPTED_BY_SELLER"
+          },
+          {
+            "trade_id": 185,
+            "from_status": "ACCEPTED",
+            "to_status": "COMPLETED",
+            "actor_id": 1206,
+            "reason_code": "COMPLETED_BY_BUYER"
+          }
+        ]
+      },
+      "engine": "MySQL 8.4.13",
+      "detail": [
+        {
+          "status": 409,
+          "connectionId": 2173,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 4
+        },
+        {
+          "status": 200,
+          "connectionId": 2174,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 4
+        }
+      ],
+      "case": "cancel versus complete"
+    }
+  ],
+  "engine": "MySQL 8.4.13"
+}

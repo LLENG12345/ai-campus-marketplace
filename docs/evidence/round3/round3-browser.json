@@ -1,0 +1,32 @@
+{
+  "checks": [
+    "UI keyword + category + inclusive price + condition + stable price sort; URL survives reload",
+    "invalid price range displays validation error",
+    "card favorite state matches detail and persists after reload",
+    "profile entry + favorites page retain OFF_SHELF/SOLD/RESERVED; blocked row redacted, private images/detail absent",
+    "favorites actual pagination and cancellation update total",
+    "390px search and favorites pages have no horizontal overflow",
+    "guest favorite navigates to existing login flow"
+  ],
+  "pageErrors": [],
+  "run": "R3验收1796306880290",
+  "productIds": [
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52
+  ],
+  "passed": true
+}

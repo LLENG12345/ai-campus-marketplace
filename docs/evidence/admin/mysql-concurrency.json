@@ -1,0 +1,817 @@
+{
+  "cases": [
+    {
+      "case": "block versus ordinary off shelf",
+      "detail": [
+        {
+          "status": 200,
+          "connectionId": 2422,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 4
+        },
+        {
+          "status": 200,
+          "connectionId": 2423,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 4
+        }
+      ],
+      "engine": "MySQL 8.4.13",
+      "finalDatabaseState": {
+        "product": {
+          "id": 891,
+          "status": "BLOCKED",
+          "reserved_trade_id": null
+        },
+        "trades": [
+          {
+            "id": 315,
+            "buyer_id": 1807,
+            "status": "CANCELLED",
+            "reason_code": "CANCELLED_BY_SELLER"
+          }
+        ],
+        "audit": [
+          {
+            "admin_id": 1810,
+            "action": "BLOCK_PRODUCT",
+            "target_id": 891,
+            "reason": "并发普通下架复核"
+          }
+        ],
+        "history": [
+          {
+            "trade_id": 315,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 1807,
+            "reason_code": "APPLIED"
+          },
+          {
+            "trade_id": 315,
+            "from_status": "PENDING",
+            "to_status": "CANCELLED",
+            "actor_id": 1806,
+            "reason_code": "CANCELLED_BY_SELLER"
+          }
+        ]
+      }
+    },
+    {
+      "case": "block versus seller deletion",
+      "detail": [
+        {
+          "status": 404,
+          "connectionId": 2422,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 4
+        },
+        {
+          "status": 200,
+          "connectionId": 2423,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 4
+        }
+      ],
+      "engine": "MySQL 8.4.13",
+      "finalDatabaseState": {
+        "product": {
+          "id": 892,
+          "status": "ON_SALE",
+          "reserved_trade_id": null
+        },
+        "trades": [
+          {
+            "id": 316,
+            "buyer_id": 1812,
+            "status": "CANCELLED",
+            "reason_code": "CANCELLED_BY_SELLER"
+          }
+        ],
+        "audit": [],
+        "history": [
+          {
+            "trade_id": 316,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 1812,
+            "reason_code": "APPLIED"
+          },
+          {
+            "trade_id": 316,
+            "from_status": "PENDING",
+            "to_status": "CANCELLED",
+            "actor_id": 1811,
+            "reason_code": "CANCELLED_BY_SELLER"
+          }
+        ]
+      }
+    },
+    {
+      "case": "real MySQL history CHECK rollback after first closure",
+      "detail": {
+        "executedSql": [
+          "select u1_0.id,u1_0.avatar_file_id,u1_0.contact,u1_0.created_at,u1_0.email,u1_0.enabled,u1_0.nickname,u1_0.password_hash,u1_0.role,u1_0.school,u1_0.session_version,u1_0.updated_at,u1_0.username from users u1_0 where u1_0.id=?",
+          "select u1_0.id,u1_0.avatar_file_id,u1_0.contact,u1_0.created_at,u1_0.email,u1_0.enabled,u1_0.nickname,u1_0.password_hash,u1_0.role,u1_0.school,u1_0.session_version,u1_0.updated_at,u1_0.username from users u1_0 where u1_0.id=?",
+          "select p1_0.id,p1_0.category_id,p1_0.item_condition,p1_0.created_at,p1_0.deleted,p1_0.description,p1_0.location,p1_0.original_price,p1_0.price,p1_0.reserved_trade_id,p1_0.seller_id,p1_0.status,p1_0.title,p1_0.updated_at,p1_0.version from products p1_0 where p1_0.id=? for update of p1_0",
+          "select t1_0.id,t1_0.accepted_at,t1_0.accepted_product_id,t1_0.active_buyer_id,t1_0.agreed_price,t1_0.buyer_id,t1_0.buyer_note,t1_0.category_name,t1_0.completed_at,t1_0.created_at,t1_0.ended_at,t1_0.item_condition,t1_0.location,t1_0.product_id,t1_0.product_title,t1_0.product_version,t1_0.reason,t1_0.reason_code,t1_0.seller_id,t1_0.status,t1_0.updated_at from trades t1_0 where t1_0.product_id=? and t1_0.status in ('pending','accepted') order by t1_0.id for update of t1_0",
+          "insert into trade_status_history (actor_id,created_at,from_status,reason,reason_code,to_status,trade_id) values (?,?,?,?,?,?,?)",
+          "update products set category_id=?,item_condition=?,deleted=?,description=?,location=?,original_price=?,price=?,reserved_trade_id=?,seller_id=?,status=?,title=?,updated_at=?,version=? where id=? and version=?",
+          "update trades set accepted_at=?,completed_at=?,ended_at=?,reason=?,reason_code=?,status=?,updated_at=? where id=?",
+          "insert into trade_status_history (actor_id,created_at,from_status,reason,reason_code,to_status,trade_id) values (?,?,?,?,?,?,?)",
+          "hhh000247: errorcode: 3819, sqlstate: hy000",
+          "check constraint 'ck_admin_test_history' is violated."
+        ],
+        "constraint": "ck_admin_test_history",
+        "response": 409
+      },
+      "engine": "MySQL 8.4.13",
+      "finalDatabaseState": {
+        "product": {
+          "id": 896,
+          "status": "ON_SALE",
+          "reserved_trade_id": null
+        },
+        "trades": [
+          {
+            "id": 320,
+            "buyer_id": 1827,
+            "status": "PENDING",
+            "reason_code": "APPLIED"
+          },
+          {
+            "id": 321,
+            "buyer_id": 1828,
+            "status": "PENDING",
+            "reason_code": "APPLIED"
+          }
+        ],
+        "audit": [],
+        "history": [
+          {
+            "trade_id": 320,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 1827,
+            "reason_code": "APPLIED"
+          },
+          {
+            "trade_id": 321,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 1828,
+            "reason_code": "APPLIED"
+          }
+        ]
+      }
+    },
+    {
+      "case": "block versus seller edit",
+      "detail": [
+        {
+          "status": 200,
+          "connectionId": 2422,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 4
+        },
+        {
+          "status": 200,
+          "connectionId": 2423,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 4
+        }
+      ],
+      "engine": "MySQL 8.4.13",
+      "finalDatabaseState": {
+        "product": {
+          "id": 900,
+          "status": "BLOCKED",
+          "reserved_trade_id": null
+        },
+        "trades": [
+          {
+            "id": 326,
+            "buyer_id": 1847,
+            "status": "CANCELLED",
+            "reason_code": "PRODUCT_BLOCKED"
+          }
+        ],
+        "audit": [
+          {
+            "admin_id": 1850,
+            "action": "BLOCK_PRODUCT",
+            "target_id": 900,
+            "reason": "并发编辑复核"
+          }
+        ],
+        "history": [
+          {
+            "trade_id": 326,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 1847,
+            "reason_code": "APPLIED"
+          },
+          {
+            "trade_id": 326,
+            "from_status": "PENDING",
+            "to_status": "CANCELLED",
+            "actor_id": 1850,
+            "reason_code": "PRODUCT_BLOCKED"
+          }
+        ]
+      }
+    },
+    {
+      "case": "block versus apply",
+      "detail": [
+        {
+          "status": 200,
+          "connectionId": 2422,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 4
+        },
+        {
+          "status": 201,
+          "connectionId": 2423,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 4
+        }
+      ],
+      "engine": "MySQL 8.4.13",
+      "finalDatabaseState": {
+        "product": {
+          "id": 902,
+          "status": "BLOCKED",
+          "reserved_trade_id": null
+        },
+        "trades": [
+          {
+            "id": 329,
+            "buyer_id": 1857,
+            "status": "CANCELLED",
+            "reason_code": "PRODUCT_BLOCKED"
+          }
+        ],
+        "audit": [
+          {
+            "admin_id": 1860,
+            "action": "BLOCK_PRODUCT",
+            "target_id": 902,
+            "reason": "并发申请复核"
+          }
+        ],
+        "history": [
+          {
+            "trade_id": 329,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 1857,
+            "reason_code": "APPLIED"
+          },
+          {
+            "trade_id": 329,
+            "from_status": "PENDING",
+            "to_status": "CANCELLED",
+            "actor_id": 1860,
+            "reason_code": "PRODUCT_BLOCKED"
+          }
+        ]
+      }
+    },
+    {
+      "case": "block versus accept",
+      "detail": [
+        {
+          "status": 200,
+          "connectionId": 2422,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 4
+        },
+        {
+          "status": 409,
+          "connectionId": 2423,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 4
+        }
+      ],
+      "engine": "MySQL 8.4.13",
+      "finalDatabaseState": {
+        "product": {
+          "id": 904,
+          "status": "BLOCKED",
+          "reserved_trade_id": null
+        },
+        "trades": [
+          {
+            "id": 331,
+            "buyer_id": 1867,
+            "status": "CANCELLED",
+            "reason_code": "PRODUCT_BLOCKED"
+          },
+          {
+            "id": 332,
+            "buyer_id": 1868,
+            "status": "CANCELLED",
+            "reason_code": "PRODUCT_BLOCKED"
+          }
+        ],
+        "audit": [
+          {
+            "admin_id": 1870,
+            "action": "BLOCK_PRODUCT",
+            "target_id": 904,
+            "reason": "并发接受违规复核"
+          }
+        ],
+        "history": [
+          {
+            "trade_id": 331,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 1867,
+            "reason_code": "APPLIED"
+          },
+          {
+            "trade_id": 332,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 1868,
+            "reason_code": "APPLIED"
+          },
+          {
+            "trade_id": 331,
+            "from_status": "PENDING",
+            "to_status": "CANCELLED",
+            "actor_id": 1870,
+            "reason_code": "PRODUCT_BLOCKED"
+          },
+          {
+            "trade_id": 332,
+            "from_status": "PENDING",
+            "to_status": "CANCELLED",
+            "actor_id": 1870,
+            "reason_code": "PRODUCT_BLOCKED"
+          }
+        ]
+      }
+    },
+    {
+      "case": "block versus seller relist",
+      "detail": [
+        {
+          "status": 200,
+          "connectionId": 2422,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 4
+        },
+        {
+          "status": 200,
+          "connectionId": 2423,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 4
+        }
+      ],
+      "engine": "MySQL 8.4.13",
+      "finalDatabaseState": {
+        "product": {
+          "id": 907,
+          "status": "BLOCKED",
+          "reserved_trade_id": null
+        },
+        "trades": [],
+        "audit": [
+          {
+            "admin_id": 1885,
+            "action": "BLOCK_PRODUCT",
+            "target_id": 907,
+            "reason": "并发重新上架复核"
+          }
+        ],
+        "history": []
+      }
+    },
+    {
+      "case": "admin list bounded SQL for five distinct products",
+      "detail": {
+        "preparedStatements": 4,
+        "records": 5
+      },
+      "engine": "MySQL 8.4.13",
+      "finalDatabaseState": {
+        "product": {
+          "id": 909,
+          "status": "ON_SALE",
+          "reserved_trade_id": null
+        },
+        "trades": [],
+        "audit": [],
+        "history": [
+          {
+            "trade_id": 338,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 1892,
+            "reason_code": "APPLIED"
+          },
+          {
+            "trade_id": 339,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 1892,
+            "reason_code": "APPLIED"
+          },
+          {
+            "trade_id": 340,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 1892,
+            "reason_code": "APPLIED"
+          },
+          {
+            "trade_id": 341,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 1892,
+            "reason_code": "APPLIED"
+          },
+          {
+            "trade_id": 342,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 1892,
+            "reason_code": "APPLIED"
+          }
+        ]
+      }
+    },
+    {
+      "case": "audit failure full rollback",
+      "detail": {
+        "status": 500
+      },
+      "engine": "MySQL 8.4.13",
+      "finalDatabaseState": {
+        "product": {
+          "id": 915,
+          "status": "RESERVED",
+          "reserved_trade_id": 343
+        },
+        "trades": [
+          {
+            "id": 343,
+            "buyer_id": 1897,
+            "status": "ACCEPTED",
+            "reason_code": "ACCEPTED_BY_SELLER"
+          }
+        ],
+        "audit": [],
+        "history": [
+          {
+            "trade_id": 343,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 1897,
+            "reason_code": "APPLIED"
+          },
+          {
+            "trade_id": 343,
+            "from_status": "PENDING",
+            "to_status": "ACCEPTED",
+            "actor_id": 1896,
+            "reason_code": "ACCEPTED_BY_SELLER"
+          }
+        ]
+      }
+    },
+    {
+      "case": "block versus completion: either legal serial outcome",
+      "detail": [
+        {
+          "status": 200,
+          "connectionId": 2422,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 4
+        },
+        {
+          "status": 409,
+          "connectionId": 2423,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 4
+        }
+      ],
+      "engine": "MySQL 8.4.13",
+      "finalDatabaseState": {
+        "product": {
+          "id": 916,
+          "status": "BLOCKED",
+          "reserved_trade_id": null
+        },
+        "trades": [
+          {
+            "id": 344,
+            "buyer_id": 1902,
+            "status": "CANCELLED",
+            "reason_code": "PRODUCT_BLOCKED"
+          }
+        ],
+        "audit": [
+          {
+            "admin_id": 1905,
+            "action": "BLOCK_PRODUCT",
+            "target_id": 916,
+            "reason": "并发完成复核"
+          }
+        ],
+        "history": [
+          {
+            "trade_id": 344,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 1902,
+            "reason_code": "APPLIED"
+          },
+          {
+            "trade_id": 344,
+            "from_status": "PENDING",
+            "to_status": "ACCEPTED",
+            "actor_id": 1901,
+            "reason_code": "ACCEPTED_BY_SELLER"
+          },
+          {
+            "trade_id": 344,
+            "from_status": "ACCEPTED",
+            "to_status": "CANCELLED",
+            "actor_id": 1905,
+            "reason_code": "PRODUCT_BLOCKED"
+          }
+        ]
+      }
+    },
+    {
+      "case": "concurrent duplicate block",
+      "detail": [
+        {
+          "status": 200,
+          "connectionId": 2422,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 4
+        },
+        {
+          "status": 409,
+          "connectionId": 2423,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 4
+        }
+      ],
+      "engine": "MySQL 8.4.13",
+      "finalDatabaseState": {
+        "product": {
+          "id": 917,
+          "status": "BLOCKED",
+          "reserved_trade_id": null
+        },
+        "trades": [
+          {
+            "id": 345,
+            "buyer_id": 1907,
+            "status": "CANCELLED",
+            "reason_code": "PRODUCT_BLOCKED"
+          }
+        ],
+        "audit": [
+          {
+            "admin_id": 1910,
+            "action": "BLOCK_PRODUCT",
+            "target_id": 917,
+            "reason": "首次"
+          }
+        ],
+        "history": [
+          {
+            "trade_id": 345,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 1907,
+            "reason_code": "APPLIED"
+          },
+          {
+            "trade_id": 345,
+            "from_status": "PENDING",
+            "to_status": "CANCELLED",
+            "actor_id": 1910,
+            "reason_code": "PRODUCT_BLOCKED"
+          }
+        ]
+      }
+    },
+    {
+      "case": "block versus cancellation",
+      "detail": [
+        {
+          "status": 200,
+          "connectionId": 2422,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 4
+        },
+        {
+          "status": 409,
+          "connectionId": 2423,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 4
+        }
+      ],
+      "engine": "MySQL 8.4.13",
+      "finalDatabaseState": {
+        "product": {
+          "id": 919,
+          "status": "BLOCKED",
+          "reserved_trade_id": null
+        },
+        "trades": [
+          {
+            "id": 347,
+            "buyer_id": 1917,
+            "status": "CANCELLED",
+            "reason_code": "PRODUCT_BLOCKED"
+          }
+        ],
+        "audit": [
+          {
+            "admin_id": 1920,
+            "action": "BLOCK_PRODUCT",
+            "target_id": 919,
+            "reason": "并发取消复核"
+          }
+        ],
+        "history": [
+          {
+            "trade_id": 347,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 1917,
+            "reason_code": "APPLIED"
+          },
+          {
+            "trade_id": 347,
+            "from_status": "PENDING",
+            "to_status": "ACCEPTED",
+            "actor_id": 1916,
+            "reason_code": "ACCEPTED_BY_SELLER"
+          },
+          {
+            "trade_id": 347,
+            "from_status": "ACCEPTED",
+            "to_status": "CANCELLED",
+            "actor_id": 1920,
+            "reason_code": "PRODUCT_BLOCKED"
+          }
+        ]
+      }
+    },
+    {
+      "case": "real MySQL audit CHECK rollback after accepted closure",
+      "detail": {
+        "executedSql": [
+          "select u1_0.id,u1_0.avatar_file_id,u1_0.contact,u1_0.created_at,u1_0.email,u1_0.enabled,u1_0.nickname,u1_0.password_hash,u1_0.role,u1_0.school,u1_0.session_version,u1_0.updated_at,u1_0.username from users u1_0 where u1_0.id=?",
+          "select u1_0.id,u1_0.avatar_file_id,u1_0.contact,u1_0.created_at,u1_0.email,u1_0.enabled,u1_0.nickname,u1_0.password_hash,u1_0.role,u1_0.school,u1_0.session_version,u1_0.updated_at,u1_0.username from users u1_0 where u1_0.id=?",
+          "select p1_0.id,p1_0.category_id,p1_0.item_condition,p1_0.created_at,p1_0.deleted,p1_0.description,p1_0.location,p1_0.original_price,p1_0.price,p1_0.reserved_trade_id,p1_0.seller_id,p1_0.status,p1_0.title,p1_0.updated_at,p1_0.version from products p1_0 where p1_0.id=? for update of p1_0",
+          "select t1_0.id,t1_0.accepted_at,t1_0.accepted_product_id,t1_0.active_buyer_id,t1_0.agreed_price,t1_0.buyer_id,t1_0.buyer_note,t1_0.category_name,t1_0.completed_at,t1_0.created_at,t1_0.ended_at,t1_0.item_condition,t1_0.location,t1_0.product_id,t1_0.product_title,t1_0.product_version,t1_0.reason,t1_0.reason_code,t1_0.seller_id,t1_0.status,t1_0.updated_at from trades t1_0 where t1_0.product_id=? and t1_0.status in ('pending','accepted') order by t1_0.id for update of t1_0",
+          "insert into trade_status_history (actor_id,created_at,from_status,reason,reason_code,to_status,trade_id) values (?,?,?,?,?,?,?)",
+          "update products set category_id=?,item_condition=?,deleted=?,description=?,location=?,original_price=?,price=?,reserved_trade_id=?,seller_id=?,status=?,title=?,updated_at=?,version=? where id=? and version=?",
+          "update trades set accepted_at=?,completed_at=?,ended_at=?,reason=?,reason_code=?,status=?,updated_at=? where id=?",
+          "insert into admin_operation_logs (action,admin_id,created_at,reason,target_id,target_type) values (?,?,?,?,?,?)",
+          "hhh000247: errorcode: 3819, sqlstate: hy000",
+          "check constraint 'ck_admin_test_audit' is violated."
+        ],
+        "constraint": "ck_admin_test_audit",
+        "response": 409
+      },
+      "engine": "MySQL 8.4.13",
+      "finalDatabaseState": {
+        "product": {
+          "id": 924,
+          "status": "RESERVED",
+          "reserved_trade_id": 348
+        },
+        "trades": [
+          {
+            "id": 348,
+            "buyer_id": 1927,
+            "status": "ACCEPTED",
+            "reason_code": "ACCEPTED_BY_SELLER"
+          }
+        ],
+        "audit": [],
+        "history": [
+          {
+            "trade_id": 348,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 1927,
+            "reason_code": "APPLIED"
+          },
+          {
+            "trade_id": 348,
+            "from_status": "PENDING",
+            "to_status": "ACCEPTED",
+            "actor_id": 1926,
+            "reason_code": "ACCEPTED_BY_SELLER"
+          }
+        ]
+      }
+    },
+    {
+      "case": "reserved blocking closes accepted, preserves rejected",
+      "detail": {
+        "tradeId": 349
+      },
+      "engine": "MySQL 8.4.13",
+      "finalDatabaseState": {
+        "product": {
+          "id": 925,
+          "status": "BLOCKED",
+          "reserved_trade_id": null
+        },
+        "trades": [
+          {
+            "id": 349,
+            "buyer_id": 1932,
+            "status": "CANCELLED",
+            "reason_code": "PRODUCT_BLOCKED"
+          },
+          {
+            "id": 350,
+            "buyer_id": 1933,
+            "status": "REJECTED",
+            "reason_code": "OTHER_APPLICATION_ACCEPTED"
+          }
+        ],
+        "audit": [
+          {
+            "admin_id": 1935,
+            "action": "BLOCK_PRODUCT",
+            "target_id": 925,
+            "reason": "预订期间发现违规"
+          }
+        ],
+        "history": [
+          {
+            "trade_id": 349,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 1932,
+            "reason_code": "APPLIED"
+          },
+          {
+            "trade_id": 350,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 1933,
+            "reason_code": "APPLIED"
+          },
+          {
+            "trade_id": 349,
+            "from_status": "PENDING",
+            "to_status": "ACCEPTED",
+            "actor_id": 1931,
+            "reason_code": "ACCEPTED_BY_SELLER"
+          },
+          {
+            "trade_id": 350,
+            "from_status": "PENDING",
+            "to_status": "REJECTED",
+            "actor_id": 1931,
+            "reason_code": "OTHER_APPLICATION_ACCEPTED"
+          },
+          {
+            "trade_id": 349,
+            "from_status": "ACCEPTED",
+            "to_status": "CANCELLED",
+            "actor_id": 1935,
+            "reason_code": "PRODUCT_BLOCKED"
+          }
+        ]
+      }
+    }
+  ],
+  "engine": "MySQL 8.4.13"
+}

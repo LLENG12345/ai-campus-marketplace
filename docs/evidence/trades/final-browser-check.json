@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "tradeId": 14,
+  "productId": 63,
+  "pageErrors": [],
+  "checks": [
+    "final runtime image-only edit invalidates application",
+    "seller sees renewal message and no accept action",
+    "backend acceptance conflicts",
+    "buyer withdrawal still works"
+  ]
+}

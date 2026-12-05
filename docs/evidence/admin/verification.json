@@ -1,0 +1,215 @@
+{
+  "date": "2026-12-04",
+  "branch": "feature/round3-search-favorites",
+  "head": "702dd2265c119cc1f7247d02c3b1f7d1b7e5349c",
+  "baselineMysql": {
+    "total": 90,
+    "passed": 90,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "mysql": {
+    "total": 117,
+    "passed": 117,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "suites": [
+      {
+        "name": "com.example.marketplace_backend.AdminTradeIntegrationTests",
+        "total": 27,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 21.098
+      },
+      {
+        "name": "com.example.marketplace_backend.IsolatedDatabaseInitializerTests",
+        "total": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.002
+      },
+      {
+        "name": "com.example.marketplace_backend.MarketplaceBackendApplicationTests",
+        "total": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.907
+      },
+      {
+        "name": "com.example.marketplace_backend.PrivateMessagesIntegrationTests",
+        "total": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 6.026
+      },
+      {
+        "name": "com.example.marketplace_backend.Round1IntegrationTests",
+        "total": 14,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 4.258
+      },
+      {
+        "name": "com.example.marketplace_backend.Round2IntegrationTests",
+        "total": 12,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 4.975
+      },
+      {
+        "name": "com.example.marketplace_backend.Round3IntegrationTests",
+        "total": 18,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 6.942
+      },
+      {
+        "name": "com.example.marketplace_backend.TradeIntegrationTests",
+        "total": 32,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 12.846
+      }
+    ]
+  },
+  "h2": {
+    "total": 117,
+    "passed": 113,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 4,
+    "suites": [
+      {
+        "name": "com.example.marketplace_backend.AdminTradeIntegrationTests",
+        "total": 27,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 2,
+        "seconds": 18.879
+      },
+      {
+        "name": "com.example.marketplace_backend.IsolatedDatabaseInitializerTests",
+        "total": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0
+      },
+      {
+        "name": "com.example.marketplace_backend.MarketplaceBackendApplicationTests",
+        "total": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 1.233
+      },
+      {
+        "name": "com.example.marketplace_backend.PrivateMessagesIntegrationTests",
+        "total": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 4.95
+      },
+      {
+        "name": "com.example.marketplace_backend.Round1IntegrationTests",
+        "total": 14,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 3.733
+      },
+      {
+        "name": "com.example.marketplace_backend.Round2IntegrationTests",
+        "total": 12,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 4.697
+      },
+      {
+        "name": "com.example.marketplace_backend.Round3IntegrationTests",
+        "total": 18,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 6.264
+      },
+      {
+        "name": "com.example.marketplace_backend.TradeIntegrationTests",
+        "total": 32,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 2,
+        "seconds": 10.667
+      }
+    ]
+  },
+  "newAdminTests": 27,
+  "newMysqlConcurrencyGroups": 9,
+  "existingTradeConcurrencyGroups": 8,
+  "newRealMysqlRollbackCases": 2,
+  "browser": {
+    "passed": true,
+    "pageErrors": [],
+    "finalConsoleWarnings": [],
+    "checks": [
+      "ON_SALE actual admin UI block cancels two pending applications with reason and two history entries",
+      "RESERVED actual UI block cancels accepted trade, preserves rejected request, shows reason/timeline; cancel/relist/duplicate conflict; guest product/image and favorite privacy enforced",
+      "admin related-product filters, ID filter, read-only snapshot/history, party privacy; full buyer/seller completion still works; overview card values match real API",
+      "seller off-shelf confirmation closes pending request and relist never resurrects it; blocked historical trade reuses private message with actual send/receive; three profile entries work",
+      "admin actual page 2, existing audit page shows violation reason; overview 390px no horizontal overflow"
+    ],
+    "overview": {
+      "userCount": 17,
+      "productCount": 77,
+      "completedTradeCount": 3
+    }
+  },
+  "database": {
+    "changed": false,
+    "migrations001to006Unchanged": true,
+    "migrationHashes": {
+      "backend/database/001_users_and_admin_logs.sql": "30cfbaf8277c8f76f6ad342560b945f75c1ab3a26169d46c193a6d8ed9e129f5",
+      "backend/database/002_catalog_and_files.sql": "858e02305356512e8e02226bef4470ac741c75a415842a705e91936008d9d2a0",
+      "backend/database/003_private_messages.sql": "08f4a90d852111fd6990646db7066bf5ab5f1ac85bb7775824bf2131f7118b89",
+      "backend/database/004_favorites_and_search.sql": "c00933b3e95978cca4e70d6d824769b6fb7a9e847e6c5f75500b3593e6e9c22d",
+      "backend/database/005_trades_and_history.sql": "5ffea954c7c39decefb8b18dc59db808771783af0a596090fb685d6eb17f6aae",
+      "backend/database/006_trade_history_and_reservation_guards.sql": "e8984c5853921ea20e581292b8a8c548e6d18f17402a8848e6444963875442ec"
+    },
+    "legacyInvalidReservedProducts": [
+      17,
+      33,
+      49
+    ],
+    "legacySource": "First search/favorites batch explicit fixtures; round3-browser.cjs lines 49-50, 2026-12-03",
+    "legacyBehavior": "409, unchanged, no audit; retained for final reviewed maintenance",
+    "testFaultConstraintsRemaining": 0,
+    "legacySoldWithoutTrades": [
+      18,
+      34,
+      50
+    ]
+  },
+  "frontendBuild": "passed, existing bundle-size warning",
+  "commitCreated": false,
+  "pushPerformed": false,
+  "finalP0SignOff": "pending comprehensive review and legacy fixture handling",
+  "notVerified": [
+    "remote CI",
+    "production deployment",
+    "multi-instance deployment",
+    "long duration load/deadlock stress",
+    "third-round formal handover sign-off"
+  ]
+}

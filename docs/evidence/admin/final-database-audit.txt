@@ -1,0 +1,31 @@
+version	port	db
+8.4.13	3317	round3_dev
+users_including_admin_disabled
+17
+products_including_deleted
+77
+completed_trades
+3
+blocked_with_active_trades
+0
+off_shelf_with_pending
+0
+invalid_reserved
+3
+accepted_without_reservation
+0
+id	status	reserved_trade_id	deleted
+74	BLOCKED	NULL	0
+75	BLOCKED	NULL	0
+76	SOLD	NULL	0
+77	ON_SALE	NULL	0
+id	product_id	status	reason_code	product_title	agreed_price
+31	74	CANCELLED	PRODUCT_BLOCKED	后台验收72323228 待处理申请	38.00
+32	74	CANCELLED	PRODUCT_BLOCKED	后台验收72323228 待处理申请	38.00
+33	75	CANCELLED	PRODUCT_BLOCKED	后台验收72323228 已预订商品	38.00
+34	75	REJECTED	OTHER_APPLICATION_ACCEPTED	后台验收72323228 已预订商品	38.00
+35	76	COMPLETED	COMPLETED_BY_BUYER	后台验收72323228 完整闭环	38.00
+36	77	CANCELLED	CANCELLED_BY_SELLER	后台验收72323228 卖家普通下架	38.00
+admin_id	action	target_id	reason
+3	BLOCK_PRODUCT	74	测试复核：上架内容违规
+3	BLOCK_PRODUCT	75	测试复核：预订商品违规，终止有效交易

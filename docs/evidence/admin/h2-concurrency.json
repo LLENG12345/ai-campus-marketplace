@@ -1,0 +1,707 @@
+{
+  "cases": [
+    {
+      "case": "block versus ordinary off shelf",
+      "finalDatabaseState": {
+        "product": {
+          "id": 1,
+          "status": "BLOCKED",
+          "reserved_trade_id": null
+        },
+        "trades": [
+          {
+            "id": 1,
+            "buyer_id": 2,
+            "status": "CANCELLED",
+            "reason_code": "CANCELLED_BY_SELLER"
+          }
+        ],
+        "audit": [
+          {
+            "admin_id": 5,
+            "action": "BLOCK_PRODUCT",
+            "target_id": 1,
+            "reason": "并发普通下架复核"
+          }
+        ],
+        "history": [
+          {
+            "trade_id": 1,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 2,
+            "reason_code": "APPLIED"
+          },
+          {
+            "trade_id": 1,
+            "from_status": "PENDING",
+            "to_status": "CANCELLED",
+            "actor_id": 1,
+            "reason_code": "CANCELLED_BY_SELLER"
+          }
+        ]
+      },
+      "engine": "H2 2.5.252 (2026-09-23)",
+      "detail": [
+        {
+          "status": 200,
+          "connectionId": 4,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 2
+        },
+        {
+          "status": 200,
+          "connectionId": 3,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 2
+        }
+      ]
+    },
+    {
+      "case": "block versus seller deletion",
+      "finalDatabaseState": {
+        "product": {
+          "id": 2,
+          "status": "ON_SALE",
+          "reserved_trade_id": null
+        },
+        "trades": [
+          {
+            "id": 2,
+            "buyer_id": 7,
+            "status": "CANCELLED",
+            "reason_code": "CANCELLED_BY_SELLER"
+          }
+        ],
+        "audit": [],
+        "history": [
+          {
+            "trade_id": 2,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 7,
+            "reason_code": "APPLIED"
+          },
+          {
+            "trade_id": 2,
+            "from_status": "PENDING",
+            "to_status": "CANCELLED",
+            "actor_id": 6,
+            "reason_code": "CANCELLED_BY_SELLER"
+          }
+        ]
+      },
+      "engine": "H2 2.5.252 (2026-09-23)",
+      "detail": [
+        {
+          "status": 404,
+          "connectionId": 3,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 2
+        },
+        {
+          "status": 200,
+          "connectionId": 4,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 2
+        }
+      ]
+    },
+    {
+      "case": "block versus seller edit",
+      "finalDatabaseState": {
+        "product": {
+          "id": 9,
+          "status": "BLOCKED",
+          "reserved_trade_id": null
+        },
+        "trades": [
+          {
+            "id": 10,
+            "buyer_id": 37,
+            "status": "CANCELLED",
+            "reason_code": "PRODUCT_BLOCKED"
+          }
+        ],
+        "audit": [
+          {
+            "admin_id": 40,
+            "action": "BLOCK_PRODUCT",
+            "target_id": 9,
+            "reason": "并发编辑复核"
+          }
+        ],
+        "history": [
+          {
+            "trade_id": 10,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 37,
+            "reason_code": "APPLIED"
+          },
+          {
+            "trade_id": 10,
+            "from_status": "PENDING",
+            "to_status": "CANCELLED",
+            "actor_id": 40,
+            "reason_code": "PRODUCT_BLOCKED"
+          }
+        ]
+      },
+      "engine": "H2 2.5.252 (2026-09-23)",
+      "detail": [
+        {
+          "status": 200,
+          "connectionId": 3,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 2
+        },
+        {
+          "status": 200,
+          "connectionId": 4,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 2
+        }
+      ]
+    },
+    {
+      "case": "block versus apply",
+      "finalDatabaseState": {
+        "product": {
+          "id": 11,
+          "status": "BLOCKED",
+          "reserved_trade_id": null
+        },
+        "trades": [
+          {
+            "id": 13,
+            "buyer_id": 47,
+            "status": "CANCELLED",
+            "reason_code": "PRODUCT_BLOCKED"
+          }
+        ],
+        "audit": [
+          {
+            "admin_id": 50,
+            "action": "BLOCK_PRODUCT",
+            "target_id": 11,
+            "reason": "并发申请复核"
+          }
+        ],
+        "history": [
+          {
+            "trade_id": 13,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 47,
+            "reason_code": "APPLIED"
+          },
+          {
+            "trade_id": 13,
+            "from_status": "PENDING",
+            "to_status": "CANCELLED",
+            "actor_id": 50,
+            "reason_code": "PRODUCT_BLOCKED"
+          }
+        ]
+      },
+      "engine": "H2 2.5.252 (2026-09-23)",
+      "detail": [
+        {
+          "status": 200,
+          "connectionId": 3,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 2
+        },
+        {
+          "status": 201,
+          "connectionId": 4,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 2
+        }
+      ]
+    },
+    {
+      "case": "block versus accept",
+      "finalDatabaseState": {
+        "product": {
+          "id": 13,
+          "status": "BLOCKED",
+          "reserved_trade_id": null
+        },
+        "trades": [
+          {
+            "id": 15,
+            "buyer_id": 57,
+            "status": "CANCELLED",
+            "reason_code": "PRODUCT_BLOCKED"
+          },
+          {
+            "id": 16,
+            "buyer_id": 58,
+            "status": "CANCELLED",
+            "reason_code": "PRODUCT_BLOCKED"
+          }
+        ],
+        "audit": [
+          {
+            "admin_id": 60,
+            "action": "BLOCK_PRODUCT",
+            "target_id": 13,
+            "reason": "并发接受违规复核"
+          }
+        ],
+        "history": [
+          {
+            "trade_id": 15,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 57,
+            "reason_code": "APPLIED"
+          },
+          {
+            "trade_id": 16,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 58,
+            "reason_code": "APPLIED"
+          },
+          {
+            "trade_id": 15,
+            "from_status": "PENDING",
+            "to_status": "CANCELLED",
+            "actor_id": 60,
+            "reason_code": "PRODUCT_BLOCKED"
+          },
+          {
+            "trade_id": 16,
+            "from_status": "PENDING",
+            "to_status": "CANCELLED",
+            "actor_id": 60,
+            "reason_code": "PRODUCT_BLOCKED"
+          }
+        ]
+      },
+      "engine": "H2 2.5.252 (2026-09-23)",
+      "detail": [
+        {
+          "status": 200,
+          "connectionId": 3,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 2
+        },
+        {
+          "status": 409,
+          "connectionId": 4,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 2
+        }
+      ]
+    },
+    {
+      "case": "block versus seller relist",
+      "finalDatabaseState": {
+        "product": {
+          "id": 16,
+          "status": "BLOCKED",
+          "reserved_trade_id": null
+        },
+        "trades": [],
+        "audit": [
+          {
+            "admin_id": 75,
+            "action": "BLOCK_PRODUCT",
+            "target_id": 16,
+            "reason": "并发重新上架复核"
+          }
+        ],
+        "history": []
+      },
+      "engine": "H2 2.5.252 (2026-09-23)",
+      "detail": [
+        {
+          "status": 200,
+          "connectionId": 3,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 2
+        },
+        {
+          "status": 200,
+          "connectionId": 4,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 2
+        }
+      ]
+    },
+    {
+      "case": "admin list bounded SQL for five distinct products",
+      "finalDatabaseState": {
+        "product": {
+          "id": 18,
+          "status": "ON_SALE",
+          "reserved_trade_id": null
+        },
+        "trades": [],
+        "audit": [],
+        "history": [
+          {
+            "trade_id": 22,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 82,
+            "reason_code": "APPLIED"
+          },
+          {
+            "trade_id": 23,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 82,
+            "reason_code": "APPLIED"
+          },
+          {
+            "trade_id": 24,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 82,
+            "reason_code": "APPLIED"
+          },
+          {
+            "trade_id": 25,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 82,
+            "reason_code": "APPLIED"
+          },
+          {
+            "trade_id": 26,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 82,
+            "reason_code": "APPLIED"
+          }
+        ]
+      },
+      "engine": "H2 2.5.252 (2026-09-23)",
+      "detail": {
+        "records": 5,
+        "preparedStatements": 4
+      }
+    },
+    {
+      "case": "audit failure full rollback",
+      "finalDatabaseState": {
+        "product": {
+          "id": 24,
+          "status": "RESERVED",
+          "reserved_trade_id": 27
+        },
+        "trades": [
+          {
+            "id": 27,
+            "buyer_id": 87,
+            "status": "ACCEPTED",
+            "reason_code": "ACCEPTED_BY_SELLER"
+          }
+        ],
+        "audit": [],
+        "history": [
+          {
+            "trade_id": 27,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 87,
+            "reason_code": "APPLIED"
+          },
+          {
+            "trade_id": 27,
+            "from_status": "PENDING",
+            "to_status": "ACCEPTED",
+            "actor_id": 86,
+            "reason_code": "ACCEPTED_BY_SELLER"
+          }
+        ]
+      },
+      "engine": "H2 2.5.252 (2026-09-23)",
+      "detail": {
+        "status": 500
+      }
+    },
+    {
+      "case": "block versus completion: either legal serial outcome",
+      "finalDatabaseState": {
+        "product": {
+          "id": 25,
+          "status": "BLOCKED",
+          "reserved_trade_id": null
+        },
+        "trades": [
+          {
+            "id": 28,
+            "buyer_id": 92,
+            "status": "CANCELLED",
+            "reason_code": "PRODUCT_BLOCKED"
+          }
+        ],
+        "audit": [
+          {
+            "admin_id": 95,
+            "action": "BLOCK_PRODUCT",
+            "target_id": 25,
+            "reason": "并发完成复核"
+          }
+        ],
+        "history": [
+          {
+            "trade_id": 28,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 92,
+            "reason_code": "APPLIED"
+          },
+          {
+            "trade_id": 28,
+            "from_status": "PENDING",
+            "to_status": "ACCEPTED",
+            "actor_id": 91,
+            "reason_code": "ACCEPTED_BY_SELLER"
+          },
+          {
+            "trade_id": 28,
+            "from_status": "ACCEPTED",
+            "to_status": "CANCELLED",
+            "actor_id": 95,
+            "reason_code": "PRODUCT_BLOCKED"
+          }
+        ]
+      },
+      "engine": "H2 2.5.252 (2026-09-23)",
+      "detail": [
+        {
+          "status": 200,
+          "connectionId": 3,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 2
+        },
+        {
+          "status": 409,
+          "connectionId": 4,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 2
+        }
+      ]
+    },
+    {
+      "case": "concurrent duplicate block",
+      "finalDatabaseState": {
+        "product": {
+          "id": 26,
+          "status": "BLOCKED",
+          "reserved_trade_id": null
+        },
+        "trades": [
+          {
+            "id": 29,
+            "buyer_id": 97,
+            "status": "CANCELLED",
+            "reason_code": "PRODUCT_BLOCKED"
+          }
+        ],
+        "audit": [
+          {
+            "admin_id": 100,
+            "action": "BLOCK_PRODUCT",
+            "target_id": 26,
+            "reason": "重复"
+          }
+        ],
+        "history": [
+          {
+            "trade_id": 29,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 97,
+            "reason_code": "APPLIED"
+          },
+          {
+            "trade_id": 29,
+            "from_status": "PENDING",
+            "to_status": "CANCELLED",
+            "actor_id": 100,
+            "reason_code": "PRODUCT_BLOCKED"
+          }
+        ]
+      },
+      "engine": "H2 2.5.252 (2026-09-23)",
+      "detail": [
+        {
+          "status": 409,
+          "connectionId": 3,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 2
+        },
+        {
+          "status": 200,
+          "connectionId": 4,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 2
+        }
+      ]
+    },
+    {
+      "case": "block versus cancellation",
+      "finalDatabaseState": {
+        "product": {
+          "id": 28,
+          "status": "BLOCKED",
+          "reserved_trade_id": null
+        },
+        "trades": [
+          {
+            "id": 31,
+            "buyer_id": 107,
+            "status": "CANCELLED",
+            "reason_code": "PRODUCT_BLOCKED"
+          }
+        ],
+        "audit": [
+          {
+            "admin_id": 110,
+            "action": "BLOCK_PRODUCT",
+            "target_id": 28,
+            "reason": "并发取消复核"
+          }
+        ],
+        "history": [
+          {
+            "trade_id": 31,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 107,
+            "reason_code": "APPLIED"
+          },
+          {
+            "trade_id": 31,
+            "from_status": "PENDING",
+            "to_status": "ACCEPTED",
+            "actor_id": 106,
+            "reason_code": "ACCEPTED_BY_SELLER"
+          },
+          {
+            "trade_id": 31,
+            "from_status": "ACCEPTED",
+            "to_status": "CANCELLED",
+            "actor_id": 110,
+            "reason_code": "PRODUCT_BLOCKED"
+          }
+        ]
+      },
+      "engine": "H2 2.5.252 (2026-09-23)",
+      "detail": [
+        {
+          "status": 200,
+          "connectionId": 3,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 2
+        },
+        {
+          "status": 409,
+          "connectionId": 4,
+          "transactionActive": true,
+          "autoCommit": false,
+          "isolation": 2
+        }
+      ]
+    },
+    {
+      "case": "reserved blocking closes accepted, preserves rejected",
+      "finalDatabaseState": {
+        "product": {
+          "id": 33,
+          "status": "BLOCKED",
+          "reserved_trade_id": null
+        },
+        "trades": [
+          {
+            "id": 32,
+            "buyer_id": 117,
+            "status": "CANCELLED",
+            "reason_code": "PRODUCT_BLOCKED"
+          },
+          {
+            "id": 33,
+            "buyer_id": 118,
+            "status": "REJECTED",
+            "reason_code": "OTHER_APPLICATION_ACCEPTED"
+          }
+        ],
+        "audit": [
+          {
+            "admin_id": 120,
+            "action": "BLOCK_PRODUCT",
+            "target_id": 33,
+            "reason": "预订期间发现违规"
+          }
+        ],
+        "history": [
+          {
+            "trade_id": 32,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 117,
+            "reason_code": "APPLIED"
+          },
+          {
+            "trade_id": 33,
+            "from_status": null,
+            "to_status": "PENDING",
+            "actor_id": 118,
+            "reason_code": "APPLIED"
+          },
+          {
+            "trade_id": 32,
+            "from_status": "PENDING",
+            "to_status": "ACCEPTED",
+            "actor_id": 116,
+            "reason_code": "ACCEPTED_BY_SELLER"
+          },
+          {
+            "trade_id": 33,
+            "from_status": "PENDING",
+            "to_status": "REJECTED",
+            "actor_id": 116,
+            "reason_code": "OTHER_APPLICATION_ACCEPTED"
+          },
+          {
+            "trade_id": 32,
+            "from_status": "ACCEPTED",
+            "to_status": "CANCELLED",
+            "actor_id": 120,
+            "reason_code": "PRODUCT_BLOCKED"
+          }
+        ]
+      },
+      "engine": "H2 2.5.252 (2026-09-23)",
+      "detail": {
+        "tradeId": 32
+      }
+    }
+  ],
+  "engine": "H2 2.5.252 (2026-09-23)"
+}

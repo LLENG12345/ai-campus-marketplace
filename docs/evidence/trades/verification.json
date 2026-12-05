@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-04",
+  "baseline": {
+    "total": 58,
+    "passed": 58,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "mysql": {
+    "total": 90,
+    "passed": 90,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "tradeTests": 32
+  },
+  "h2": {
+    "total": 90,
+    "passed": 88,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 2,
+    "tradeTests": 32,
+    "skipReason": "MySQL-only CHECK fault and schema bypass tests; both passed on MySQL"
+  },
+  "mysqlConcurrencyCases": 8,
+  "realDatabaseFault": "CHECK ck_trade_test_fail_other, after product/trade UPDATE, fully rolled back",
+  "browserPageErrors": 0,
+  "adminReservedBlock": "still forbidden",
+  "completeAdminCoordination": "next batch",
+  "tradeAdminAndOverview": "next batch",
+  "remoteCI": "not run",
+  "commit": "not created",
+  "push": "not performed"
+}
