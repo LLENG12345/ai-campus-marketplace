@@ -239,8 +239,8 @@ class TradeIntegrationTests {
     @Test void staleReservationCannotReleaseOrCompleteAnotherTradeOwnership() throws Exception{
         Long a=apply(buyer,productId),b=apply(buyer2,productId);action(seller,a,"accept").andExpect(status().isOk());
         jdbc.update("update products set reserved_trade_id=? where id=?",b,productId);
-        action(buyer,a,"cancel").andExpect(status().isConflict());action(buyer,a,"complete").andExpect(status().isConflict());
-        assertEquals("ACCEPTED",tradeStatus(a));assertEquals(b,jdbc.queryForObject("select reserved_trade_id from products where id=?",Long.class,productId));
+        try{action(buyer,a,"cancel").andExpect(status().isConflict());action(buyer,a,"complete").andExpect(status().isConflict());
+        assertEquals("ACCEPTED",tradeStatus(a));assertEquals(b,jdbc.queryForObject("select reserved_trade_id from products where id=?",Long.class,productId));}finally{jdbc.update("update products set reserved_trade_id=? where id=?",a,productId);}
     }
     @Test void pendingSnapshotSurvivesProductEditAndSoftDeletion() throws Exception{
         Long id=apply(buyer,productId);action(buyer,id,"cancel").andExpect(status().isOk());
