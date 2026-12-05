@@ -3,6 +3,7 @@ package com.example.marketplace_backend.config;
 import java.util.List;
 import com.example.marketplace_backend.auth.PlatformUser;
 import com.example.marketplace_backend.user.UserRepository;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.*;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.*;
@@ -46,7 +47,10 @@ public class SecurityConfig {
 
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http, UserRepository users, SecurityJson json,
-                                            SecurityContextRepository contexts, CsrfTokenRepository csrf) throws Exception {
+                                            SecurityContextRepository contexts, CsrfTokenRepository csrf,
+                                            @Value("${app.rate-limit.enabled:true}") boolean rateLimitEnabled) throws Exception {
+        var sessionFilter = new SessionValidityFilter(users, json);
+        var rateLimitFilter = new RateLimitFilter(rateLimitEnabled, json);
         http.securityContext(context -> context.securityContextRepository(contexts))
                 .csrf(config -> config.csrfTokenRepository(csrf))
                 .requestCache(cache -> cache.disable())
@@ -64,7 +68,8 @@ public class SecurityConfig {
                 .logout(logout -> logout.logoutUrl("/api/auth/logout")
                         .deleteCookies("JSESSIONID")
                         .logoutSuccessHandler((request, response, auth) -> json.success(response)))
-                .addFilterAfter(new SessionValidityFilter(users, json), SecurityContextHolderFilter.class);
+                .addFilterAfter(sessionFilter, SecurityContextHolderFilter.class)
+                .addFilterAfter(rateLimitFilter, SessionValidityFilter.class);
         return http.build();
     }
 }

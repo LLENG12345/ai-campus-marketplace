@@ -5,7 +5,7 @@ import jakarta.persistence.*;
 
 @Entity
 @Table(name = "private_messages", uniqueConstraints =
-        @UniqueConstraint(columnNames = {"conversation_id", "client_id"}))
+        @UniqueConstraint(columnNames = {"conversation_id", "sender_id", "client_id"}))
 public class PrivateMessage {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY) Long id;
     @Column(nullable = false) Long conversationId;

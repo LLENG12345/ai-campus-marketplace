@@ -17,6 +17,8 @@ public class Product {
     @Column(nullable=false,length=100) public String location;
     @Enumerated(EnumType.STRING) @Column(nullable=false,length=24) public Status status=Status.DRAFT;
     @Column(nullable=false) public boolean deleted;
+    // Internal reservation owner. Never bound from a product request or exposed as a write API.
+    public Long reservedTradeId;
     @Version public long version;
     @Column(nullable=false,updatable=false) public Instant createdAt;
     @Column(nullable=false) public Instant updatedAt;

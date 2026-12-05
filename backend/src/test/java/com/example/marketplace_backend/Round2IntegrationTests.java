@@ -27,9 +27,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.mockito.Mockito.*;
 
 @SpringBootTest(properties={
+    "test.database.expected=round2_test",
     "spring.datasource.url=${ROUND2_TEST_DB_URL:jdbc:h2:mem:round2_test;MODE=MySQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE}",
     "app.files.directory=./target/round2-test-images"})
 @AutoConfigureMockMvc @ActiveProfiles("test")
+@org.springframework.test.context.ContextConfiguration(initializers=IsolatedDatabaseInitializer.class)
 class Round2IntegrationTests {
     @Autowired MockMvc mvc;@Autowired ObjectMapper json;@Autowired DataSource dataSource;
     @Autowired UserRepository users;@Autowired CategoryRepository categories;@Autowired ProductRepository products;

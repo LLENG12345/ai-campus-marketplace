@@ -18,6 +18,9 @@ public class UserService {
 
     @Transactional
     public UserView update(Long id, UserRequests.Profile request) {
+        if (request.nickname() != null && request.nickname().strip().isEmpty()) {
+            throw new BusinessException(HttpStatus.BAD_REQUEST, "昵称不能为空");
+        }
         User user = requireLocked(id);
         user.updateProfile(request.nickname(), request.school(), request.contact());
         users.flush();

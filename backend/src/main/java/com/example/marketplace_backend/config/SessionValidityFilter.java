@@ -2,12 +2,14 @@ package com.example.marketplace_backend.config;
 
 import java.io.IOException;
 import java.util.Optional;
+import java.util.regex.Pattern;
 import com.example.marketplace_backend.auth.PlatformUser;
 import com.example.marketplace_backend.user.User;
 import com.example.marketplace_backend.user.UserRepository;
 import jakarta.servlet.*;
 import jakarta.servlet.http.*;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.authentication.logout.CookieClearingLogoutHandler;
 import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
 import org.springframework.web.filter.OncePerRequestFilter;
 import org.springframework.dao.DataAccessException;
@@ -16,6 +18,7 @@ import org.slf4j.LoggerFactory;
 
 public class SessionValidityFilter extends OncePerRequestFilter {
     private static final Logger log = LoggerFactory.getLogger(SessionValidityFilter.class);
+    private static final Pattern PUBLIC_ITEM_PATH = Pattern.compile("^/api/(products|files)/[0-9]+$");
     private final UserRepository users;
     private final SecurityJson json;
 
@@ -38,12 +41,27 @@ public class SessionValidityFilter extends OncePerRequestFilter {
                 return;
             }
             if (user.isEmpty() || !user.get().isEnabled()
-                    || user.get().getSessionVersion() != principal.getSessionVersion()) {
+                    || user.get().getSessionVersion() != principal.getSessionVersion()
+                    || user.get().getRole() != principal.getRole()) {
                 new SecurityContextLogoutHandler().logout(request, response, authentication);
+                new CookieClearingLogoutHandler("JSESSIONID").logout(request, response, authentication);
+                if (isPublicRead(request)) {
+                    chain.doFilter(request, response);
+                    return;
+                }
                 json.write(response, 401, "登录状态已失效，请重新登录");
                 return;
             }
         }
         chain.doFilter(request, response);
+    }
+
+    private boolean isPublicRead(HttpServletRequest request) {
+        if (!"GET".equalsIgnoreCase(request.getMethod())) return false;
+        String path = request.getRequestURI();
+        return "/api/auth/csrf".equals(path)
+                || "/api/categories".equals(path)
+                || "/api/products".equals(path)
+                || PUBLIC_ITEM_PATH.matcher(path).matches();
     }
 }

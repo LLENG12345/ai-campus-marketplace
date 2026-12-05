@@ -21,7 +21,11 @@ public class AuthService {
     @Transactional
     public UserView register(AuthRequests.Register request) {
         String username = request.username().toLowerCase(Locale.ROOT);
-        String email = request.email().trim().toLowerCase(Locale.ROOT);
+        String email = request.email().strip().toLowerCase(Locale.ROOT);
+        String nickname = request.nickname().strip();
+        if (nickname.isEmpty()) {
+            throw new BusinessException(HttpStatus.BAD_REQUEST, "昵称不能为空");
+        }
         if (users.existsByUsernameIgnoreCase(username)) {
             throw new BusinessException(HttpStatus.CONFLICT, "用户名已被使用");
         }
@@ -29,7 +33,7 @@ public class AuthService {
             throw new BusinessException(HttpStatus.CONFLICT, "邮箱已被使用");
         }
         User user = new User(username, email, passwords.encode(request.password()),
-                request.nickname().trim(), User.Role.USER);
+                nickname, User.Role.USER);
         return UserView.from(users.saveAndFlush(user));
     }
 }

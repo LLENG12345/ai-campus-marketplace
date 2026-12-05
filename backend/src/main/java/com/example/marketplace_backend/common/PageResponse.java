@@ -11,6 +11,9 @@ public record PageResponse<T>(List<T> records, long total, int page, int size) {
         if (page < 1 || size < 1 || size > 100) {
             throw new BusinessException(HttpStatus.BAD_REQUEST, "页码至少为 1，每页数量为 1～100");
         }
+        if (((long) page - 1) * size > Integer.MAX_VALUE) {
+            throw new BusinessException(HttpStatus.BAD_REQUEST, "页码过大，请缩小页码");
+        }
         return PageRequest.of(page - 1, size, Sort.by(Sort.Direction.DESC, "id"));
     }
 

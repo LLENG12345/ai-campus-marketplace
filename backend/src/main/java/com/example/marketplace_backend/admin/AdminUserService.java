@@ -1,5 +1,6 @@
 package com.example.marketplace_backend.admin;
 
+import com.example.marketplace_backend.auth.CurrentUser;
 import com.example.marketplace_backend.common.*;
 import com.example.marketplace_backend.user.*;
 import org.springframework.http.HttpStatus;
@@ -10,24 +11,47 @@ import org.springframework.transaction.annotation.Transactional;
 public class AdminUserService {
     private final UserRepository users;
     private final AdminLogService logs;
+    private final CurrentUser current;
 
-    public AdminUserService(UserRepository users, AdminLogService logs) {
+    public AdminUserService(UserRepository users, AdminLogService logs, CurrentUser current) {
         this.users = users;
         this.logs = logs;
+        this.current = current;
     }
 
     @Transactional(readOnly = true)
     public PageResponse<AdminUserView> list(String keyword, int page, int size) {
-        if (keyword.length() > 100) throw new BusinessException(HttpStatus.BAD_REQUEST, "搜索词不能超过 100 字符");
-        String term = "%" + keyword.trim().replace("!", "!!").replace("%", "!%")
-                .replace("_", "!_") + "%";
-        return PageResponse.from(users.search(term, PageResponse.request(page, size)).map(AdminUserView::from));
+        String raw = keyword == null ? "" : keyword;
+        if (raw.length() > 100) throw new BusinessException(HttpStatus.BAD_REQUEST, "搜索词不能超过 100 字符");
+        var pageable = PageResponse.request(page, size);
+        String trimmed = raw.strip();
+        if (trimmed.isEmpty()) {
+            return PageResponse.from(users.findAll(pageable).map(AdminUserView::from));
+        }
+        String term = "%" + trimmed.replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%";
+        return PageResponse.from(users.search(term, pageable).map(AdminUserView::from));
     }
 
     @Transactional
     public void changeStatus(Long id, boolean enabled, String reason) {
-        User user = users.findForUpdate(id)
-                .orElseThrow(() -> new BusinessException(HttpStatus.NOT_FOUND, "用户不存在"));
+        Long adminId = current.id();
+        // Acquire admin (referenced by admin_operation_logs.admin_id FK S-lock) and target user
+        // in ascending ID order so status updates never invert users locks against pair writes.
+        User user;
+        if (adminId.equals(id)) {
+            user = users.findForUpdate(id)
+                    .orElseThrow(() -> new BusinessException(HttpStatus.NOT_FOUND, "用户不存在"));
+        } else if (adminId < id) {
+            users.findForShare(adminId)
+                    .orElseThrow(() -> new BusinessException(HttpStatus.UNAUTHORIZED, "登录状态已失效"));
+            user = users.findForUpdate(id)
+                    .orElseThrow(() -> new BusinessException(HttpStatus.NOT_FOUND, "用户不存在"));
+        } else {
+            user = users.findForUpdate(id)
+                    .orElseThrow(() -> new BusinessException(HttpStatus.NOT_FOUND, "用户不存在"));
+            users.findForShare(adminId)
+                    .orElseThrow(() -> new BusinessException(HttpStatus.UNAUTHORIZED, "登录状态已失效"));
+        }
         if (user.getRole() == User.Role.ADMIN) {
             throw new BusinessException(HttpStatus.FORBIDDEN, "不能通过用户管理接口修改管理员状态");
         }

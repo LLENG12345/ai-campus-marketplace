@@ -5,6 +5,7 @@ import com.example.marketplace_backend.common.ApiResponse;
 import jakarta.servlet.http.*;
 import jakarta.validation.Valid;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.authentication.logout.CookieClearingLogoutHandler;
 import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
 import org.springframework.web.bind.annotation.*;
 
@@ -31,8 +32,9 @@ public class UserController {
     public ApiResponse<Void> password(@Valid @RequestBody UserRequests.Password input,
                                       HttpServletRequest request, HttpServletResponse response) {
         users.changePassword(currentUser.id(), input);
-        new SecurityContextLogoutHandler().logout(request, response,
-                SecurityContextHolder.getContext().getAuthentication());
+        var authentication = SecurityContextHolder.getContext().getAuthentication();
+        new SecurityContextLogoutHandler().logout(request, response, authentication);
+        new CookieClearingLogoutHandler("JSESSIONID").logout(request, response, authentication);
         return ApiResponse.ok(null);
     }
 }

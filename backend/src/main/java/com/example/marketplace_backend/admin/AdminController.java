@@ -10,10 +10,17 @@ import org.springframework.web.bind.annotation.*;
 public class AdminController {
     private final AdminUserService users;
     private final AdminLogService logs;
+    private final AdminOverviewService overview;
 
-    public AdminController(AdminUserService users, AdminLogService logs) {
+    public AdminController(AdminUserService users, AdminLogService logs, AdminOverviewService overview) {
         this.users = users;
         this.logs = logs;
+        this.overview = overview;
+    }
+
+    @GetMapping("/overview")
+    public ApiResponse<AdminOverviewService.Overview> overview() {
+        return ApiResponse.ok(overview.get());
     }
 
     @GetMapping("/users")
@@ -32,7 +39,7 @@ public class AdminController {
     }
 
     @GetMapping("/operation-logs")
-    public ApiResponse<PageResponse<AdminOperationLog>> logs(
+    public ApiResponse<PageResponse<AdminLogService.AdminLogView>> logs(
             @RequestParam(defaultValue = "1") int page, @RequestParam(defaultValue = "20") int size) {
         return ApiResponse.ok(logs.list(page, size));
     }

@@ -8,6 +8,9 @@ import org.springframework.data.jpa.repository.*;
 import org.springframework.data.repository.query.Param;
 
 public interface UserRepository extends JpaRepository<User, Long> {
+    @Lock(LockModeType.PESSIMISTIC_READ)
+    @Query("select u from User u where u.id=:id")
+    Optional<User> findForShare(@Param("id") Long id);
     boolean existsByAvatarFileId(Long fileId);
     Optional<User> findByUsernameIgnoreCase(String username);
     boolean existsByUsernameIgnoreCase(String username);

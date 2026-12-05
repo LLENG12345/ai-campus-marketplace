@@ -23,9 +23,11 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest(properties = {
+    "test.database.expected=private_message_test",
     "spring.datasource.url=${DM_TEST_DB_URL:jdbc:h2:mem:private_message_test;MODE=MySQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE}"
 })
 @AutoConfigureMockMvc @ActiveProfiles("test")
+@org.springframework.test.context.ContextConfiguration(initializers=IsolatedDatabaseInitializer.class)
 class PrivateMessagesIntegrationTests {
     private static final String API = "/api/private-messages";
     @Autowired MockMvc mvc;

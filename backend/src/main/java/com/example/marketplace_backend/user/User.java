@@ -48,9 +48,9 @@ public class User {
     @PreUpdate void update() { updatedAt = Instant.now(); }
 
     public void updateProfile(String nickname, String school, String contact) {
-        if (nickname != null) this.nickname = nickname.trim();
-        if (school != null) this.school = school.trim();
-        if (contact != null) this.contact = contact.trim();
+        if (nickname != null) this.nickname = nickname.strip();
+        if (school != null) this.school = school.strip();
+        if (contact != null) this.contact = contact.strip();
     }
 
     public void changePassword(String passwordHash) {
@@ -71,7 +71,7 @@ public class User {
     public String getSchool() { return school; }
     public String getContact() { return contact; }
     public Long getAvatarFileId() { return avatarFileId; }
-    public void setAvatarFileId(Long id) { avatarFileId=id; }
+    public void setAvatarFileId(Long id) { avatarFileId = id; }
     public Role getRole() { return role; }
     public boolean isEnabled() { return enabled; }
     public long getSessionVersion() { return sessionVersion; }
