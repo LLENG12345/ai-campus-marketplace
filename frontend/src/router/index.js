@@ -74,6 +74,7 @@ const router = createRouter({
           component: () => import('@/views/AdminLogsView.vue'),
           meta: { title: '管理操作日志' },
         },
+        { path: 'ai-logs', component: () => import('@/views/AdminAiLogsView.vue'), meta: { title: 'AI 调用日志' } },
       ],
     },
   ],

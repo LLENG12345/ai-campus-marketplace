@@ -1,15 +1,16 @@
 <script setup>
 import { onUnmounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import { catalogApi, conditions, fileApi, editable } from '@/api/catalog'
 import { useAuthStore } from '@/stores/auth'
 import ImagePicker from '@/components/ImagePicker.vue'
+import ProductAiAssistant from '@/components/ProductAiAssistant.vue'
 const route = useRoute(); const router = useRouter(); const auth = useAuthStore()
 const id = ref(route.params.id || null); const loading = ref(false); const saving = ref(false); const uploading = ref(false)
 const error = ref(''); const categories = ref([]); const originalImages = ref([])
 const unavailableTitle = ref(''); const unavailableSubTitle = ref('')
-const formRef = ref()
+const formRef = ref(); const aiAssistant = ref()
 const form = reactive({ title: '', description: '', categoryId: null, price: 0, originalPrice: null, condition: 'GOOD', location: '', images: [] })
 const rules = {
   title: [{ required: true, whitespace: true, max: 100, message: '请输入 1～100 字标题', trigger: 'blur' }],
@@ -54,7 +55,30 @@ async function save(publish) {
   saving.value = true; error.value = ''
   try {
     const data = { title: form.title, description: form.description, categoryId: form.categoryId, price: form.price, originalPrice: Number.isFinite(form.originalPrice) ? form.originalPrice : null, condition: form.condition, location: form.location, imageIds: form.images.map(i => i.id) }
-    const result = productId ? await catalogApi.edit(productId, data) : await catalogApi.create(data)
+    // D9 软拦截：上架前先让 AI 复核当前内容，高风险时必须二次确认。
+    // 新建商品先落为草稿再复核，使高风险记录带上 productId，管理端才能复核到它。
+    let created = null
+    if (publish && aiAssistant.value?.available) {
+      let reviewProductId = productId
+      if (!reviewProductId) {
+        created = await catalogApi.create(data)
+        if (activeRequest !== request) return
+        id.value = created.id
+        reviewProductId = created.id
+      }
+      const risk = await aiAssistant.value.ensureRisk({ force: true, productId: reviewProductId })
+      if (activeRequest !== request) return
+      if (risk?.level === 'HIGH') {
+        const reasons = (risk.reasons || []).join('；') || '未给出具体原因'
+        try {
+          await ElMessageBox.confirm(`AI 检测到高风险内容：${reasons}。可以继续上架，但建议先修改。`, '内容风险提醒', { type: 'warning', confirmButtonText: '仍然上架', cancelButtonText: '返回修改' })
+        } catch {
+          ElMessage.info(created ? '已保存为草稿，未上架' : '已返回修改，商品未上架')
+          return
+        }
+      }
+    }
+    const result = created ?? (productId ? await catalogApi.edit(productId, data) : await catalogApi.create(data))
     if (activeRequest !== request) return
     id.value = result.id
     // Only delete detached files after the product update succeeds.
@@ -92,6 +116,8 @@ onUnmounted(() => { request++ })
         <el-form-item label="原价（选填）"><el-input-number v-model="form.originalPrice" :min="0" :max="99999999.99" :precision="2" placeholder="选填" /></el-form-item>
       </div>
       <el-form-item label="商品描述" prop="description"><el-input v-model="form.description" type="textarea" :rows="7" maxlength="5000" show-word-limit placeholder="介绍使用情况、功能、瑕疵与包含的物品，请如实描述。" /></el-form-item>
+      <ProductAiAssistant ref="aiAssistant" :title="form.title" :description="form.description" :condition="form.condition" :price="form.price" :original-price="form.originalPrice" :location="form.location" :product-id="id" :conditions="conditions" :busy="saving || uploading || loading"
+        @update:category-id="form.categoryId = $event" @update:description="form.description = $event" />
       <el-form-item label="交接地点" prop="location"><el-input v-model="form.location" maxlength="100" placeholder="例如：校内公共交接点，具体位置可另行约定" /></el-form-item>
       <p class="muted small">请勿在商品标题、描述和图片中公开个人联系方式或其他敏感信息。</p>
       <div class="actions"><el-button native-type="submit" :loading="saving" :disabled="loading || uploading">保存商品</el-button><el-button type="primary" :loading="saving" :disabled="loading || uploading" @click="save(true)">保存并上架</el-button></div>
