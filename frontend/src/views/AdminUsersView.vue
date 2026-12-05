@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, reactive, ref } from 'vue'
+import { onMounted, onUnmounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { adminApi } from '@/api'
 const keyword = ref('')
@@ -13,6 +13,8 @@ const reason = reactive({ value: '' })
 const reasonForm = ref()
 const submitting = ref(false)
 const operationError = ref('')
+let requestId = 0
+let lastSize = query.size
 const rules = {
   value: [
     {
@@ -25,14 +27,17 @@ const rules = {
   ],
 }
 async function load() {
+  const version = ++requestId
   loading.value = true
   error.value = ''
   try {
-    Object.assign(result, await adminApi.users(query))
+    const data = await adminApi.users(query)
+    if (version !== requestId) return
+    Object.assign(result, data)
   } catch (err) {
-    error.value = err.userMessage
+    if (version === requestId) error.value = err.userMessage
   } finally {
-    loading.value = false
+    if (version === requestId) loading.value = false
   }
 }
 async function search() {
@@ -40,8 +45,14 @@ async function search() {
   query.page = 1
   await load()
 }
-function changeSize() {
-  query.page = 1
+function handlePageChange(newPage, newSize) {
+  if (newSize !== lastSize) {
+    lastSize = newSize
+    query.size = newSize
+    query.page = 1
+  } else {
+    query.page = newPage
+  }
   load()
 }
 function open(user) {
@@ -70,6 +81,7 @@ async function change() {
   }
 }
 onMounted(load)
+onUnmounted(() => { requestId++ })
 </script>
 <template>
   <div class="page-heading">
@@ -130,8 +142,7 @@ onMounted(load)
       :total="result.total"
       :disabled="loading"
       layout="total, sizes, prev, pager, next"
-      @current-change="load"
-      @size-change="changeSize"
+      @change="handlePageChange"
     />
   </el-card>
   <el-dialog

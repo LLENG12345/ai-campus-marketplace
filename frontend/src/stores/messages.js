@@ -8,17 +8,18 @@ export const useMessagesStore = defineStore('private-messages', () => {
   let epoch = 0
   let pending = null
   function reset() { epoch++; unread.value = 0; pending = null }
-  async function refresh() {
+  async function refresh(force = false) {
     const auth = useAuthStore()
     if (!auth.user) { reset(); return }
-    if (pending) return pending
-    const version = epoch
+    if (pending && !force) return pending
+    const version = force ? ++epoch : epoch
     const userId = auth.user.id
-    pending = messagesApi.unread().then((result) => {
+    const request = messagesApi.unread().then((result) => {
       if (version === epoch && auth.user?.id === userId) unread.value = result.count
     }).catch(() => { /* Preserve the last known badge during transient failures. */ })
-      .finally(() => { if (version === epoch) pending = null })
-    return pending
+      .finally(() => { if (pending === request) pending = null })
+    pending = request
+    return request
   }
   return { unread, reset, refresh }
 })

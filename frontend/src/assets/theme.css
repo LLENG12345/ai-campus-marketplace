@@ -88,13 +88,13 @@ main.shell { padding-top: 34px; padding-bottom: 64px; min-height: calc(100vh - 1
 .nav { gap: 4px; }
 .nav > a { display: inline-flex; align-items: center; min-height: 42px; padding: 8px 12px; border-radius: 10px; color: #465145; font-size: 16px; position: relative; text-decoration: none; }
 .nav > a:hover { background: #f1eee4; }
-.nav > a.router-link-exact-active {
+.nav > a.router-link-exact-active, .nav > a.is-active {
   background: #eeeee2;
   color: #4e653f;
   font-weight: 700;
   text-decoration: none;
 }
-.nav > a.router-link-exact-active::after { content: ''; position: absolute; bottom: 0; left: 12px; right: 12px; height: 3px; border-radius: 3px; background: #829572; }
+.nav > a.router-link-exact-active::after, .nav > a.is-active::after { content: ''; position: absolute; bottom: 0; left: 12px; right: 12px; height: 3px; border-radius: 3px; background: #829572; }
 .nav .logout-button { margin-left: 12px; min-height: 42px; border: 0; padding-inline: 18px; background: var(--campus-terracotta); color: #fffaf5; border-radius: 12px; }
 .nav .logout-button:hover { background: #984f41; color: white; }
 .nav .logout-button:active { background: #854437; }

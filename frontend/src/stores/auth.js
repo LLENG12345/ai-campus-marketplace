@@ -1,5 +1,6 @@
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
+import { ElMessage } from 'element-plus'
 import { authApi } from '@/api'
 import { clearCsrf } from '@/api/http'
 
@@ -38,7 +39,24 @@ export const useAuthStore = defineStore('auth', () => {
     clearCsrf()
   }
   async function logout() {
-    await authApi.logout()
+    try {
+      await authApi.logout({ silent: true })
+    } catch (error) {
+      if (error.response?.status === 403) {
+        clearCsrf()
+        try {
+          await authApi.logout({ silent: true })
+        } catch (retryError) {
+          if (![401, 403].includes(retryError.response?.status)) {
+            ElMessage.error(retryError.userMessage || '退出登录失败，请稍后重试')
+            throw retryError
+          }
+        }
+      } else if (error.response?.status !== 401) {
+        ElMessage.error(error.userMessage || '退出登录失败，请稍后重试')
+        throw error
+      }
+    }
     clear()
   }
   return { user, isAdmin, initialized, restore, login, logout, clear }

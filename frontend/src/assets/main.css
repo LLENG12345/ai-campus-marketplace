@@ -10,6 +10,28 @@
   --el-color-primary-light-9: #edf5f1;
   --el-color-primary-dark-2: #1d5c46;
 }
+.search-panel { margin-bottom: 24px; }
+.search-fields { display: grid; grid-template-columns: 2fr 1fr 1fr 1.3fr 1.3fr; gap: 16px; }
+.search-fields > * { min-width: 0; }
+.search-fields .el-select { width: 100%; }
+.product-tile { min-width: 0; display: flex; flex-direction: column; }
+.product-tile .product-card { flex: 1; }
+.product-favorite { padding-top: 10px; display: flex; justify-content: flex-end; }
+.favorite-entry { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.favorite-entry .product-tile { flex: 1; }
+.favorite-entry p { margin-bottom: 0; }
+.favorite-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: space-between; align-items: center; }
+.unavailable-favorite { flex: 1; }
+.trade-toolbar { max-width: 680px; flex-wrap: wrap; }
+.trade-toolbar .el-select { min-width: 160px; flex: 1; }
+.trade-list-card { margin-bottom: 18px; }
+.trade-list-card .page-heading { margin-bottom: 12px; }
+.trade-list-footer { display: flex; gap: 18px; flex-wrap: wrap; align-items: center; margin-top: 20px; }
+.trade-note { white-space: pre-wrap; overflow-wrap: anywhere; }
+.trade-detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.trade-detail-grid > .el-card + .el-card { margin-top: 0; }
+@media (max-width: 720px) { .trade-detail-grid { grid-template-columns: 1fr; } .trade-actions { gap: 8px; } }
+@media (max-width: 900px) { .search-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } .keyword-field { grid-column: 1 / -1; } }
 * {
   box-sizing: border-box;
 }

@@ -1,28 +1,40 @@
 <script setup>
-import { onMounted, reactive, ref } from 'vue'
+import { onMounted, onUnmounted, reactive, ref } from 'vue'
 import { adminApi } from '@/api'
 const query = reactive({ page: 1, size: 20 })
 const result = reactive({ records: [], total: 0 })
 const loading = ref(false)
 const error = ref('')
+let requestId = 0
+let lastSize = query.size
 const actions = { DISABLE_USER: '禁用用户', ENABLE_USER: '恢复用户', CREATE_CATEGORY: '新增分类', UPDATE_CATEGORY: '修改分类', BLOCK_PRODUCT: '违规下架商品' }
 const targets = { USER: '用户', PRODUCT: '商品', CATEGORY: '分类', REPORT: '举报' }
 const formatTime = (time) =>
   new Date(time).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai', hour12: false })
 async function load() {
+  const version = ++requestId
   loading.value = true
   error.value = ''
   try {
-    Object.assign(result, await adminApi.logs(query))
+    const data = await adminApi.logs(query)
+    if (version !== requestId) return
+    Object.assign(result, data)
   } catch (err) {
-    error.value = err.userMessage
+    if (version === requestId) error.value = err.userMessage
   } finally {
-    loading.value = false
+    if (version === requestId) loading.value = false
   }
 }
 onMounted(load)
-function changeSize() {
-  query.page = 1
+onUnmounted(() => { requestId++ })
+function handlePageChange(newPage, newSize) {
+  if (newSize !== lastSize) {
+    lastSize = newSize
+    query.size = newSize
+    query.page = 1
+  } else {
+    query.page = newPage
+  }
   load()
 }
 </script>
@@ -59,8 +71,7 @@ function changeSize() {
       :total="result.total"
       :disabled="loading"
       layout="total, sizes, prev, pager, next"
-      @current-change="load"
-      @size-change="changeSize"
+      @change="handlePageChange"
     />
   </el-card>
 </template>

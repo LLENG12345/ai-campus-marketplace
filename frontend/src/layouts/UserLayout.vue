@@ -1,11 +1,16 @@
 <script setup>
-import { onMounted, onUnmounted, ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useMessagesStore } from '@/stores/messages'
 import CampusIcon from '@/components/CampusIcon.vue'
 const auth = useAuthStore()
 const messages = useMessagesStore()
+const route = useRoute()
+const router = useRouter()
+const isProductsNav = computed(() => route.path === '/products' || /^\/products\/\d+$/.test(route.path))
+const isMessagesNav = computed(() => route.path === '/messages' || route.path.startsWith('/messages/'))
+const isAdminNav = computed(() => route.path.startsWith('/admin'))
 let messageTimer
 function refreshUnread() {
   if (document.visibilityState === 'visible' && auth.user) messages.refresh()
@@ -21,7 +26,6 @@ onUnmounted(() => {
   document.removeEventListener('visibilitychange', refreshUnread)
   window.removeEventListener('focus', refreshUnread)
 })
-const router = useRouter()
 const leaving = ref(false)
 async function logout() {
   if (leaving.value) return
@@ -42,15 +46,15 @@ async function logout() {
       <RouterLink class="brand" to="/"><CampusIcon name="leaf" /><span>校园闲置 / CAMPUS</span></RouterLink>
       <nav class="nav" aria-label="主导航">
         <RouterLink to="/">首页</RouterLink>
-        <RouterLink to="/products">全部商品</RouterLink>
+        <RouterLink to="/products" :class="{ 'is-active': isProductsNav }">全部商品</RouterLink>
         <RouterLink to="/products/new">发布闲置</RouterLink>
         <template v-if="auth.user">
-          <RouterLink class="private-message-entry" to="/messages" :aria-label="messages.unread ? '私信，有未读消息' : '私信'">
+          <RouterLink class="private-message-entry" :class="{ 'is-active': isMessagesNav }" to="/messages" :aria-label="messages.unread ? '私信，有未读消息' : '私信'">
             私信<span v-if="messages.unread > 0" class="unread-dot" aria-hidden="true"></span>
           </RouterLink>
           <RouterLink to="/my/products">我的发布</RouterLink>
           <RouterLink to="/profile">个人中心</RouterLink>
-          <RouterLink v-if="auth.isAdmin" to="/admin/users">管理后台</RouterLink>
+          <RouterLink v-if="auth.isAdmin" to="/admin/overview" :class="{ 'is-active': isAdminNav }">管理后台</RouterLink>
           <el-button class="logout-button" :loading="leaving" @click="logout">退出登录</el-button>
         </template>
         <template v-else>

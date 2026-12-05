@@ -21,7 +21,7 @@ async function change(event) {
 async function clear() {
   if (busy.value) return
   busy.value = true
-  try { const old = auth.user.avatarFileId; auth.user = await fileApi.avatar(null); if (old) await fileApi.delete(old).catch(() => {}); ElMessage.success('头像已移除') }
+  try { const old = auth.user?.avatarFileId; auth.user = await fileApi.avatar(null); if (old) await fileApi.delete(old).catch(() => {}); ElMessage.success('头像已移除') }
   catch { /* request layer reports errors */ }
   finally { busy.value = false }
 }

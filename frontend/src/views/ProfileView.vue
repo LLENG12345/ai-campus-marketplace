@@ -1,5 +1,5 @@
 <script setup>
-import { reactive, ref } from 'vue'
+import { reactive, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { useAuthStore } from '@/stores/auth'
@@ -18,6 +18,15 @@ const profile = reactive({
   school: auth.user?.school || '',
   contact: auth.user?.contact || '',
 })
+watch(
+  () => auth.user,
+  (user) => {
+    if (!user) return
+    profile.nickname = user.nickname || ''
+    profile.school = user.school || ''
+    profile.contact = user.contact || ''
+  },
+)
 const password = reactive({ oldPassword: '', newPassword: '', confirm: '' })
 const profileRules = {
   nickname: [
@@ -37,6 +46,7 @@ const passwordRules = {
     },
   ],
   confirm: [
+    { required: true, message: '请再次输入新密码', trigger: 'blur' },
     {
       validator: (_, value, done) =>
         done(value === password.newPassword ? undefined : new Error('两次输入的密码不一致')),
@@ -173,14 +183,10 @@ async function changePassword() {
     <h2>我的校园生活</h2>
     <div class="actions">
       <RouterLink class="primary-link" to="/my/products">我的发布</RouterLink>
-      <el-button
-        v-for="label in ['我的收藏', '我的购买', '我的出售']"
-        :key="label"
-        disabled
-      >
-        {{ label }} · 暂未开放
-      </el-button>
+      <RouterLink class="primary-link" to="/my/favorites">我的收藏</RouterLink>
+      <RouterLink class="primary-link" to="/my/purchases">我的购买</RouterLink>
+      <RouterLink class="primary-link" to="/my/sales">我的出售与收到申请</RouterLink>
     </div>
-    <p class="muted section-gap">收藏和交易申请暂未开放。</p>
+    <p class="muted section-gap">在购买和出售记录中跟进交易进度。</p>
   </el-card>
 </template>

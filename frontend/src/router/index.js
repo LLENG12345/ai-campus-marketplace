@@ -13,9 +13,13 @@ const router = createRouter({
         { path: 'messages/:id', component: () => import('@/views/MessagesView.vue'), meta: { auth: true, title: '私信对话' } },
         { path: 'products', component: () => import('@/views/BrowseView.vue'), meta: { title: '全部商品' } },
         { path: 'products/new', component: () => import('@/views/ProductEditorView.vue'), meta: { auth: true, title: '发布商品' } },
-        { path: 'products/:id/edit', component: () => import('@/views/ProductEditorView.vue'), meta: { auth: true, title: '编辑商品' } },
-        { path: 'products/:id', component: () => import('@/views/ProductDetailView.vue'), meta: { title: '商品详情' } },
+        { path: 'products/:id(\\d+)/edit', component: () => import('@/views/ProductEditorView.vue'), meta: { auth: true, title: '编辑商品' } },
+        { path: 'products/:id(\\d+)', component: () => import('@/views/ProductDetailView.vue'), meta: { title: '商品详情' } },
         { path: 'my/products', component: () => import('@/views/MyProductsView.vue'), meta: { auth: true, title: '我的发布' } },
+        { path: 'my/favorites', component: () => import('@/views/MyFavoritesView.vue'), meta: { auth: true, title: '我的收藏' } },
+        { path: 'my/purchases', component: () => import('@/views/TradeListView.vue'), props: { selling: false }, meta: { auth: true, title: '我的购买' } },
+        { path: 'my/sales', component: () => import('@/views/TradeListView.vue'), props: { selling: true }, meta: { auth: true, title: '我的出售与收到申请' } },
+        { path: 'trades/:id(\\d+)', component: () => import('@/views/TradeDetailView.vue'), meta: { auth: true, title: '交易详情' } },
         {
           path: '',
           name: 'home',
@@ -52,7 +56,10 @@ const router = createRouter({
       component: () => import('@/layouts/AdminLayout.vue'),
       meta: { auth: true, admin: true },
       children: [
-        { path: '', redirect: '/admin/users' },
+        { path: '', redirect: '/admin/overview' },
+        { path: 'overview', component: () => import('@/views/AdminOverviewView.vue'), meta: { title: '基础概览' } },
+        { path: 'trades', component: () => import('@/views/AdminTradesView.vue'), meta: { title: '交易管理' } },
+        { path: 'trades/:id(\\d+)', component: () => import('@/views/TradeDetailView.vue'), props: { adminReadOnly: true }, meta: { title: '交易查询详情' } },
         { path: 'products', component: () => import('@/views/AdminProductsView.vue'), meta: { title: '商品管理' } },
         { path: 'categories', component: () => import('@/views/AdminCategoriesView.vue'), meta: { title: '商品分类' } },
         {
@@ -82,9 +89,14 @@ router.beforeEach(async (to) => {
   if (to.meta.admin && !auth.isAdmin) return { name: 'profile' }
   document.title = `${to.meta.title || '校园闲置'} · 校园闲置`
 })
+let redirectingToLogin = false
 window.addEventListener('auth-expired', () => {
+  if (redirectingToLogin || router.currentRoute.value.name === 'login') return
   if (router.currentRoute.value.meta.auth) {
-    router.replace({ name: 'login', query: { redirect: router.currentRoute.value.fullPath } })
+    redirectingToLogin = true
+    router.replace({ name: 'login', query: { redirect: router.currentRoute.value.fullPath } }).finally(() => {
+      redirectingToLogin = false
+    })
   }
 })
 export default router

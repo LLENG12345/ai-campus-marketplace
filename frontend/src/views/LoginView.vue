@@ -1,16 +1,24 @@
 <script setup>
 import { reactive, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 const auth = useAuthStore()
+const route = useRoute()
 const router = useRouter()
 const form = ref()
 const input = reactive({ username: '', password: '' })
 const busy = ref(false)
 const error = ref('')
 const rules = {
-  username: [{ required: true, message: '请输入用户名', trigger: 'blur' }],
-  password: [{ required: true, message: '请输入密码', trigger: 'blur' }],
+  username: [{ required: true, whitespace: true, message: '请输入用户名', trigger: 'blur' }],
+  password: [{ required: true, whitespace: true, message: '请输入密码', trigger: 'blur' }],
+}
+function safeRedirect() {
+  const raw = Array.isArray(route.query.redirect) ? route.query.redirect[0] : route.query.redirect
+  if (typeof raw === 'string' && raw.startsWith('/') && !raw.startsWith('//') && !/^\/(login|register)(\?|$)/.test(raw)) {
+    return raw
+  }
+  return '/'
 }
 async function submit() {
   if (busy.value || !(await form.value.validate().catch(() => false))) return
@@ -18,7 +26,7 @@ async function submit() {
   error.value = ''
   try {
     await auth.login(input)
-    await router.replace('/')
+    await router.replace(safeRedirect())
   } catch (err) {
     error.value = err.userMessage
   } finally {

@@ -1,11 +1,13 @@
 <script setup>
-import { ref } from 'vue'
+import { onUnmounted, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { fileApi } from '@/api/catalog'
 const props = defineProps({ modelValue: { type: Array, default: () => [] } })
 const emit = defineEmits(['update:modelValue', 'busy'])
 const busy = ref(false)
 const uploaded = new Set()
+let active = true
+onUnmounted(() => { active = false })
 async function upload(event) {
   const files = [...event.target.files]
   event.target.value = ''
@@ -15,14 +17,16 @@ async function upload(event) {
   let next = [...props.modelValue]
   try {
     for (const file of files) {
+      if (!active) return
       if (!['image/png', 'image/jpeg'].includes(file.type) || file.size > 5 * 1024 * 1024) {
         ElMessage.warning('请选择不超过 5MB 的 PNG 或 JPEG 图片'); continue
       }
       const result = await fileApi.upload(file)
+      if (!active) return
       uploaded.add(result.id); next.push(result); emit('update:modelValue', [...next])
     }
   } catch { /* request layer reports errors; successful uploads remain available */ }
-  finally { busy.value = false; emit('busy', false) }
+  finally { if (active) { busy.value = false; emit('busy', false) } }
 }
 async function remove(index) {
   const item = props.modelValue[index]

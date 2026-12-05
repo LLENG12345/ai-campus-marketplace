@@ -33,6 +33,7 @@ const rules = {
     },
   ],
   confirm: [
+    { required: true, message: '请再次输入密码', trigger: 'blur' },
     {
       validator: (_, value, done) =>
         done(value === input.password ? undefined : new Error('两次输入的密码不一致')),
