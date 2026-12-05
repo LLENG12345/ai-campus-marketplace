@@ -11,7 +11,8 @@ public class IsolatedDatabaseInitializer implements ApplicationContextInitialize
                 env.getProperty("spring.jpa.hibernate.ddl-auto","none"));
     }
     static void validate(String expected,String url,String ddl){
-        if(!Set.of("round1_test","round2_test","private_message_test","round3_test").contains(expected))
+        if(!Set.of("round1_test","round2_test","private_message_test","round3_test",
+                "ai_test","ai_rate_test","ai_disabled_test","ai_real_test").contains(expected))
             throw new IllegalStateException("Unapproved disposable test catalog");
         if(url.startsWith("jdbc:h2:mem:"+expected+";"))return;
         if(url.startsWith("jdbc:mysql://")){
