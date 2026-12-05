@@ -8,3 +8,17 @@ spring.datasource.password=YOUR_MYSQL_PASSWORD
 # ADMIN_EMAIL / ADMIN_PASSWORD environment variables; see docs/第一轮交接与验收.md.
 # Optional local image directory; defaults to backend/storage/images.
 # app.files.directory=./storage/images
+
+# ---- 第四轮 AI（DeepSeek，OpenAI 兼容接口）----
+# 密钥获取：https://platform.deepseek.com/api_keys （sk- 开头）
+# 只在本文件或环境变量 APP_AI_API_KEY 中保存真实密钥；缺密钥或 enabled=false 时
+# 各 AI 接口返回 503，其余业务完全不受影响。
+app.ai.enabled=false
+app.ai.provider=deepseek
+app.ai.base-url=https://api.deepseek.com
+app.ai.model=deepseek-chat
+app.ai.api-key=YOUR_DEEPSEEK_API_KEY
+# app.ai.timeout.connect-ms=3000
+# app.ai.timeout.read-ms=20000
+# app.ai.max-input-chars=2000
+# app.ai.rate-limit.per-minute=10
