@@ -75,7 +75,7 @@ function adoptCategory(categoryId) {
   emit('update:categoryId', categoryId)
 }
 
-async function describe(mode) {
+async function describe(mode, refresh = false) {
   if (describeLoading.value || props.busy) return
   describeError.value = ''
   preview.value = null
@@ -98,6 +98,7 @@ async function describe(mode) {
       originalPrice: props.originalPrice === null || props.originalPrice === '' ? null : Number(props.originalPrice),
       location: props.location || null,
       description: props.description || null,
+      refresh,
     })
   } catch (error) {
     describeError.value = error.userMessage || '描述生成失败'
@@ -188,7 +189,7 @@ const levelType = { LOW: 'success', MEDIUM: 'warning', HIGH: 'danger' }
         <p v-if="preview.notes" class="muted small">{{ preview.notes }}</p>
         <div class="ai-actions">
           <el-button size="small" type="primary" :disabled="busy" @click="adoptDescription">采用这段描述</el-button>
-          <el-button size="small" :disabled="busy || describeLoading" @click="describe(describeMode)">重新生成</el-button>
+          <el-button size="small" :disabled="busy || describeLoading" @click="describe(describeMode, true)">重新生成</el-button>
         </div>
       </div>
     </section>

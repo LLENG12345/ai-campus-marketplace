@@ -55,6 +55,22 @@ public class AiCallLogService {
                 callType, userId, contentHash, AiCallLog.Status.SUCCESS, after);
     }
 
+    /**
+     * 风险预检的商品维度缓存命中。
+     *
+     * <p>风险结论必须能追溯到具体商品：手工预检（productId 为空）或另一件商品的记录
+     * 不能直接当作当前商品的检测凭证，否则管理端复核列表会漏掉商品或归错商品。</p>
+     */
+    @Transactional(readOnly = true)
+    public Optional<AiCallLog> recentRiskSuccess(Long userId, String contentHash, Long productId) {
+        Instant after = Instant.now().minusSeconds(REUSE_WINDOW_SECONDS);
+        return productId == null
+                ? logs.findTop1ByCallTypeAndUserIdAndContentHashAndProductIdIsNullAndStatusAndCreatedAtAfterOrderByIdDesc(
+                        "RISK_CHECK", userId, contentHash, AiCallLog.Status.SUCCESS, after)
+                : logs.findTop1ByCallTypeAndUserIdAndContentHashAndProductIdAndStatusAndCreatedAtAfterOrderByIdDesc(
+                        "RISK_CHECK", userId, contentHash, productId, AiCallLog.Status.SUCCESS, after);
+    }
+
     @Transactional(readOnly = true)
     public PageResponse<AiDtos.LogView> list(String callType, String status, int page, int size) {
         PageRequest request = PageResponse.request(page, size);

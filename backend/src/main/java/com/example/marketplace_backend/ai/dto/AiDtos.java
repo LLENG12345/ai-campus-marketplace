@@ -23,7 +23,8 @@ public final class AiDtos {
             @NotNull @DecimalMin("0.00") @DecimalMax("99999999.99") BigDecimal price,
             @DecimalMin("0.00") @DecimalMax("99999999.99") BigDecimal originalPrice,
             @Size(max = 100) String location,
-            @Size(max = 5000) String description) {}
+            @Size(max = 5000) String description,
+            Boolean refresh) {}
 
     public record RiskInput(
             @NotBlank @Size(max = 100) String title,

@@ -111,7 +111,7 @@ app.ai.api-key=sk-...
 - 候选集合**只来自** `CategoryService.list(false)`（启用中的分类），提示词里给出 `id|name` 列表。
 - 模型返回的 ID 不在集合内时，一律降级 `categoryId=null`、`categoryName=null`，`reason` 说明原因，不报错。
 - 备选最多 2 个，且同样只保留集合内 ID。
-- `callId` 为 `ai_call_logs.id`；本次复用了 30 秒内缓存时返回**原日志 id**。
+- `callId` 为 `ai_call_logs.id`；复用 30 秒缓存时返回原日志 id（风险检查同商品复用返回原 id；跨商品复用结论时补写一条绑定当前商品的日志，返回新 id）。
 
 ### 4.3 POST /api/ai/describe
 
@@ -130,6 +130,7 @@ app.ai.api-key=sk-...
 ```
 
 - `mode=GENERATE|POLISH`；POLISH 必须带 `description`（否则 400「润色模式需要已有描述」）。
+- `refresh` 可选，默认 `false`：为 `true` 时跳过 30 秒内容缓存强制重新调用模型（前端「重新生成」按钮传 `true`，普通生成/润色传 `false`）。
 - `condition` 取值与商品枚举一致：`NEW|LIKE_NEW|GOOD|FAIR|POOR`（前端显示中文）。
 - 响应 data：`{ "description": "…", "notes": "突出成色与校内自提", "callId": 1031 }`。
 - 输出长度上限 2000 字符（前端仍按商品描述 5000 校验）。`notes` 是一句短提示（≤200 字符），说明生成时侧重或省略的信息，提醒用户预览补充。
@@ -143,6 +144,7 @@ app.ai.api-key=sk-...
 ```
 
 - `productId` 可选；传了就校验商品存在（404）且属于当前用户（403「只能检查自己的商品」），用于发布前检查。
+- 30 秒缓存两级命中：先按“用户 + 内容哈希 + `productId`”精确命中（同一商品重复检测返回原 `callId`、不写日志）；精确命中失败但同用户同内容刚检测过时，复用检测结论并为当前商品补写一条 `product_id` 为当前商品、`latency_ms=0` 的 SUCCESS 日志，保证管理端复核列表能按商品追溯到本次检测。
 - 响应 data：
 
 ```json
@@ -192,10 +194,11 @@ app.ai.api-key=sk-...
 ## 6. 限流、缓存与超时
 
 - **限流**：三个业务端点共享“单用户 10 次/分钟”滑窗，复用既有 `RateLimitFilter`（bucket=`ai`，按 `principal.id` 计）；超限 429 + `Retry-After: 60`，且在进入业务逻辑前拦截（不写日志）。
-- **缓存**：同一用户 + 同一能力 + 同一 `contentHash`，30 秒内复用最近一次 SUCCESS 结果，不发第二次上游请求。哈希输入：
+- **缓存**：同一用户 + 同一能力 + 同一 `contentHash`，30 秒内复用最近一次 SUCCESS 结果，不发第二次上游请求。风险检查额外按 `productId` 分层（见 4.4），避免手工预检的空商品记录吞掉发布时的商品关联。哈希输入：
   - classify：规范化(title + "\n" + description)
   - risk-check：同 classify
-  - describe：mode|title|condition|price|originalPrice|location|description 拼接后规范化
+  - describe：实际发送给模型的提示词（`system` + `user` 文本）规范化哈希，而不是原始入参——GENERATE 的提示词不含 `description`，POLISH 用截断后的描述，避免“提示词相同却重复付费调用”；`refresh=true` 时跳过缓存。
+- **分类缓存复验**：classify 命中 30 秒缓存时，仍用当前启用分类列表校验 `categoryId`/备选，分类已被停用则视为未命中并重新调用模型，不会把停用分类返回给前端。
 - **规范化**：`strip` → 连续空白（含全角空格）折叠为单空格 → 小写 → SHA-256 小写 hex。
 - **超时**：connect 3s、read 20s，单次上游调用最多一次重试（仅 429/5xx，间隔 300ms）；JSON 非法时的“纠错重问”不计入网络重试。
 - **输入截断**：标题 ≤100 字（校验），描述送模型前截断到 `max-input-chars=2000`，并在提示词中注明“内容过长，已截断”。

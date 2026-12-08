@@ -9,16 +9,22 @@ const rules = { reason: [{ required: true, whitespace: true, max: 255, message: 
 let requestId = 0
 // AI 高风险复核：仅展示每个商品最近一次 HIGH 预检；内容变更后（stale）不代表当前描述仍高风险。
 const risks = ref([]); const riskLoading = ref(false); const riskError = ref(''); const riskDrawer = ref(false); const riskStaleOnly = ref(false)
+const riskPage = ref(1); const riskSize = 20; const riskTotal = ref(0)
 const riskMap = computed(() => Object.fromEntries(risks.value.map((item) => [item.productId, item])))
-async function loadRisks() {
+async function loadRisks(page = riskPage.value) {
   riskLoading.value = true; riskError.value = ''
   try {
-    const data = await adminAiApi.risks({ level: 'HIGH', stale: riskStaleOnly.value ? false : undefined, page: 1, size: 100 })
-    risks.value = data.records
+    const data = await adminAiApi.risks({ level: 'HIGH', stale: riskStaleOnly.value ? false : undefined, page, size: riskSize })
+    if (!data.records.length && page > 1) {
+      riskPage.value = Math.max(1, Math.ceil(data.total / riskSize))
+      return await loadRisks(riskPage.value)
+    }
+    riskPage.value = page; riskTotal.value = data.total; risks.value = data.records
   } catch (e) { riskError.value = e.userMessage || 'AI 风险加载失败' }
   finally { riskLoading.value = false }
 }
-function openRiskDrawer() { riskDrawer.value = true; loadRisks() }
+function filterRisks() { riskPage.value = 1; loadRisks(1) }
+function openRiskDrawer() { riskDrawer.value = true; riskPage.value = 1; loadRisks(1) }
 async function load() {
   const version = ++requestId
   loading.value = true; error.value = ''
@@ -59,7 +65,7 @@ onUnmounted(() => { requestId++ })
 </script>
 <template>
   <div class="page-heading"><div><h1>商品管理</h1><p class="muted">查看各状态商品，对违规内容进行下架处理。</p></div><el-button :loading="loading" @click="load">刷新</el-button></div>
-  <div class="toolbar"><el-select v-model="filters.status" clearable value-on-clear="" placeholder="全部状态" aria-label="商品状态" :disabled="loading" @change="filter"><el-option v-for="(label, value) in statuses" :key="value" :label="label" :value="value" /></el-select><el-select v-model="filters.categoryId" clearable value-on-clear="" placeholder="全部分类" aria-label="商品分类" :disabled="loading" @change="filter"><el-option v-for="c in categories" :key="c.id" :label="c.name" :value="c.id" /></el-select><el-button type="warning" plain :disabled="loading" @click="openRiskDrawer">AI 高风险复核（{{ risks.length }}）</el-button></div>
+  <div class="toolbar"><el-select v-model="filters.status" clearable value-on-clear="" placeholder="全部状态" aria-label="商品状态" :disabled="loading" @change="filter"><el-option v-for="(label, value) in statuses" :key="value" :label="label" :value="value" /></el-select><el-select v-model="filters.categoryId" clearable value-on-clear="" placeholder="全部分类" aria-label="商品分类" :disabled="loading" @change="filter"><el-option v-for="c in categories" :key="c.id" :label="c.name" :value="c.id" /></el-select><el-button type="warning" plain :disabled="loading" @click="openRiskDrawer">AI 高风险复核（{{ riskTotal }}）</el-button></div>
   <el-alert v-if="error" :title="error" type="error" :closable="false" />
   <div class="table-wrap"><el-table :data="rows" v-loading="loading" empty-text="暂无符合条件的商品">
     <el-table-column prop="id" label="ID" width="80" /><el-table-column label="商品" min-width="200"><template #default="{ row }"><RouterLink :to="`/products/${row.id}`">{{ row.title }}</RouterLink><p class="muted small">{{ row.categoryName }}</p></template></el-table-column>
@@ -76,7 +82,7 @@ onUnmounted(() => { requestId++ })
   </el-dialog>
   <el-drawer v-model="riskDrawer" title="AI 高风险复核" size="min(560px, 96vw)" :close-on-click-modal="!saving" destroy-on-close>
     <p class="muted">展示每个商品最近一次 HIGH 风险预检。风险检测基于检测当时的标题与描述；内容变更后标签会提示「待重检」。下架前请人工核实。</p>
-    <div class="toolbar"><el-checkbox v-model="riskStaleOnly" :disabled="riskLoading" @change="loadRisks">仅看内容未变更的风险</el-checkbox><el-button :loading="riskLoading" @click="loadRisks">刷新</el-button></div>
+    <div class="toolbar"><el-checkbox v-model="riskStaleOnly" :disabled="riskLoading" @change="filterRisks">仅看内容未变更的风险</el-checkbox><el-button :loading="riskLoading" @click="loadRisks()">刷新</el-button></div>
     <el-alert v-if="riskError" :title="riskError" type="error" :closable="false" class="error-message" />
     <div class="table-wrap" v-loading="riskLoading">
       <el-table :data="risks" empty-text="暂无 AI 高风险记录" style="min-width: 460px">
@@ -85,5 +91,6 @@ onUnmounted(() => { requestId++ })
         <el-table-column label="操作" width="120"><template #default="{ row }"><el-button type="danger" plain @click="open({ id: row.productId, title: row.productTitle })">违规下架</el-button></template></el-table-column>
       </el-table>
     </div>
+    <el-pagination v-if="riskTotal > riskSize" v-model:current-page="riskPage" :total="riskTotal" :page-size="riskSize" :disabled="riskLoading" layout="prev, pager, next, total" @current-change="loadRisks" />
   </el-drawer>
 </template>

@@ -19,6 +19,14 @@ public final class AiContentHash {
         return sha256(canonical);
     }
 
+    /**
+     * 提示词指纹：直接对“实际发给模型的 system + user 文本”做哈希。
+     * 缓存键因此始终与提示词一致，不会因为改了模型看不到的字段、或描述被截断而产生假差异。
+     */
+    public static String ofPrompt(String systemPrompt, String userPrompt) {
+        return sha256("SYSTEM\n" + normalize(systemPrompt) + "\nUSER\n" + normalize(userPrompt));
+    }
+
     public static String normalize(String value) {
         if (value == null) return "";
         return value.strip().replaceAll("[\\s\\p{Z}]+", " ").toLowerCase(Locale.ROOT);
