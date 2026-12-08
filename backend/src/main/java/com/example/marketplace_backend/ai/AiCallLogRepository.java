@@ -10,4 +10,7 @@ public interface AiCallLogRepository extends JpaRepository<AiCallLog, Long>, Jpa
             String callType, Long userId, String contentHash, AiCallLog.Status status, java.time.Instant after);
 
     boolean existsByCallTypeAndUserIdAndCreatedAtAfter(String callType, Long userId, java.time.Instant after);
+
+    /** 举报处置时关联查看某商品最近一次 HIGH 风险预检。 */
+    Optional<AiCallLog> findTop1ByProductIdAndCallTypeAndRiskLevelOrderByIdDesc(Long productId, String callType, String riskLevel);
 }

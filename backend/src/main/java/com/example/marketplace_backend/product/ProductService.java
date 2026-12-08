@@ -9,6 +9,8 @@ import com.example.marketplace_backend.category.*;
 import com.example.marketplace_backend.common.*;
 import com.example.marketplace_backend.favorite.FavoriteRepository;
 import com.example.marketplace_backend.file.*;
+import com.example.marketplace_backend.notification.Notification;
+import com.example.marketplace_backend.notification.NotificationService;
 import com.example.marketplace_backend.trade.*;
 import com.example.marketplace_backend.user.*;
 import jakarta.persistence.*;
@@ -32,12 +34,13 @@ public class ProductService {
     private final FavoriteRepository favorites;
     private final TradeLifecycleService tradeLifecycle;
     private final TradeRepository trades;
+    private final NotificationService notifications;
     private final EntityManager entityManager;
 
     public ProductService(ProductRepository products, ProductImageRepository images, CategoryRepository categories,
                           UserRepository users, CurrentUser current, FileService files, AdminLogService logs,
                           FavoriteRepository favorites, TradeLifecycleService tradeLifecycle,
-                          TradeRepository trades, EntityManager entityManager) {
+                          TradeRepository trades, NotificationService notifications, EntityManager entityManager) {
         this.products = products;
         this.images = images;
         this.categories = categories;
@@ -48,6 +51,7 @@ public class ProductService {
         this.favorites = favorites;
         this.tradeLifecycle = tradeLifecycle;
         this.trades = trades;
+        this.notifications = notifications;
         this.entityManager = entityManager;
     }
 
@@ -224,6 +228,9 @@ public class ProductService {
         tradeLifecycle.closeForBlockedProduct(p, normalizedReason);
         p.reservedTradeId = null;
         logs.record("BLOCK_PRODUCT", "PRODUCT", id, normalizedReason);
+        notifications.publishAfterCommit(List.of(new Notification(
+                p.sellerId, Notification.Type.SYSTEM, "商品被违规下架",
+                "你的商品《" + p.title + "》因违规被下架：" + normalizedReason, "PRODUCT", p.id)));
         products.flush();
         return view(p);
     }

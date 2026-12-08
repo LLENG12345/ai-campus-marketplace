@@ -12,6 +12,7 @@ import UserLayout from './UserLayout.vue'
       <RouterLink to="/admin/categories">商品分类</RouterLink>
       <RouterLink to="/admin/operation-logs">管理操作日志</RouterLink>
       <RouterLink to="/admin/ai-logs">AI 调用日志</RouterLink>
+      <RouterLink to="/admin/reports">举报管理</RouterLink>
     </nav>
     <RouterView />
   </UserLayout>
