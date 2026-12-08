@@ -6,6 +6,7 @@ import { catalogApi, conditions, statuses, money, editable } from '@/api/catalog
 import { messagesApi } from '@/api/messages'
 import FavoriteButton from '@/components/FavoriteButton.vue'
 import { tradesApi } from '@/api/trades'
+import { reportsApi } from '@/api/reports'
 import { ElMessage } from 'element-plus'
 const route = useRoute(); const auth = useAuthStore()
 const router = useRouter()
@@ -40,6 +41,23 @@ async function contactSeller() {
     await router.push(`/messages/${conversation.id}`)
   } catch { /* Shared request layer displays the error. */ }
   finally { if (activeRequest === request) openingMessage.value = false }
+}
+const reportDialog = ref(false); const reportReason = ref(''); const reportError = ref(''); const reporting = ref(false)
+function openReport() {
+  if (!auth.user) { router.push({ name: 'login', query: { redirect: route.fullPath } }); return }
+  reportReason.value = ''; reportError.value = ''; reportDialog.value = true
+}
+async function submitReport() {
+  if (reporting.value || !product.value) return
+  const activeRequest = request
+  reporting.value = true; reportError.value = ''
+  try {
+    await reportsApi.create(product.value.id, reportReason.value)
+    if (activeRequest !== request) return
+    reportDialog.value = false
+    ElMessage.success('举报已提交，感谢你的反馈')
+  } catch (e) { if (activeRequest === request) reportError.value = e.userMessage || '举报提交失败' }
+  finally { if (activeRequest === request) reporting.value = false }
 }
 const product = ref(null); const loading = ref(false); const error = ref(''); const selected = ref(0)
 let request = 0
@@ -79,6 +97,7 @@ onUnmounted(() => { request++ })
           <el-button v-if="auth.user?.id !== product.seller.id && product.status === 'ON_SALE'" type="primary" @click="openApplication">申请购买</el-button>
           <el-button v-else-if="auth.user?.id !== product.seller.id" disabled>当前商品不可申请</el-button>
           <div v-if="auth.user?.id === product.seller.id" class="section-gap"><RouterLink :to="`/my/sales?productId=${product.id}`">查看收到的购买申请</RouterLink></div>
+          <div v-if="auth.user && auth.user.id !== product.seller.id" class="section-gap"><el-button text type="danger" @click="openReport">举报商品</el-button></div>
         </el-card>
       </div>
       <el-card shadow="never" class="section-gap"><h2>物品详情</h2><p class="product-description">{{ product.description }}</p></el-card>
@@ -89,5 +108,10 @@ onUnmounted(() => { request++ })
     <p>{{ product?.title }}</p><p class="muted">提交后等待卖家接受。请先通过私信沟通物品情况和线下交接。</p>
     <el-alert v-if="applyError" :title="applyError" type="error" :closable="false" class="error-message" />
     <el-form label-position="top" @submit.prevent="apply"><el-form-item label="购买备注"><el-input v-model="buyerNote" type="textarea" :rows="4" maxlength="500" show-word-limit placeholder="选填，介绍购买意向或希望的交接时间" /></el-form-item><el-button native-type="submit" type="primary" :loading="applying">提交购买申请</el-button></el-form>
+  </el-dialog>
+  <el-dialog v-model="reportDialog" title="举报商品" width="min(480px, 94vw)" :close-on-click-modal="!reporting" :close-on-press-escape="!reporting" :show-close="!reporting">
+    <p>{{ product?.title }}</p><p class="muted">举报后管理员会核实处理，处置结果将通过站内通知反馈。</p>
+    <el-alert v-if="reportError" :title="reportError" type="error" :closable="false" class="error-message" />
+    <el-form label-position="top" @submit.prevent="submitReport"><el-form-item label="举报理由"><el-input v-model="reportReason" type="textarea" :rows="4" maxlength="500" show-word-limit placeholder="请描述商品存在的问题，例如虚假信息、违禁品、涉嫌违规交易等" /></el-form-item><el-button native-type="submit" type="danger" :loading="reporting" :disabled="!reportReason.trim()">提交举报</el-button></el-form>
   </el-dialog>
 </template>

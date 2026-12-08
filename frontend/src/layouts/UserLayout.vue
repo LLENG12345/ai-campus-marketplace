@@ -3,19 +3,22 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useMessagesStore } from '@/stores/messages'
+import { useNotificationsStore } from '@/stores/notifications'
 import CampusIcon from '@/components/CampusIcon.vue'
 const auth = useAuthStore()
 const messages = useMessagesStore()
+const notifications = useNotificationsStore()
 const route = useRoute()
 const router = useRouter()
 const isProductsNav = computed(() => route.path === '/products' || /^\/products\/\d+$/.test(route.path))
 const isMessagesNav = computed(() => route.path === '/messages' || route.path.startsWith('/messages/'))
+const isNotificationsNav = computed(() => route.path === '/notifications')
 const isAdminNav = computed(() => route.path.startsWith('/admin'))
 let messageTimer
 function refreshUnread() {
-  if (document.visibilityState === 'visible' && auth.user) messages.refresh()
+  if (document.visibilityState === 'visible' && auth.user) { messages.refresh(); notifications.refresh() }
 }
-watch(() => auth.user?.id, () => { messages.reset(); refreshUnread() }, { immediate: true })
+watch(() => auth.user?.id, () => { messages.reset(); notifications.reset(); refreshUnread() }, { immediate: true })
 onMounted(() => {
   messageTimer = window.setInterval(refreshUnread, 5000)
   document.addEventListener('visibilitychange', refreshUnread)
@@ -51,6 +54,9 @@ async function logout() {
         <template v-if="auth.user">
           <RouterLink class="private-message-entry" :class="{ 'is-active': isMessagesNav }" to="/messages" :aria-label="messages.unread ? '私信，有未读消息' : '私信'">
             私信<span v-if="messages.unread > 0" class="unread-dot" aria-hidden="true"></span>
+          </RouterLink>
+          <RouterLink class="private-message-entry" :class="{ 'is-active': isNotificationsNav }" to="/notifications" :aria-label="notifications.unread ? '通知，有未读通知' : '通知'">
+            通知<span v-if="notifications.unread > 0" class="unread-dot" aria-hidden="true"></span>
           </RouterLink>
           <RouterLink to="/my/products">我的发布</RouterLink>
           <RouterLink to="/profile">个人中心</RouterLink>

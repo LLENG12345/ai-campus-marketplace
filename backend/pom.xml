@@ -76,9 +76,29 @@
 
 	<build>
 		<plugins>
+			<!-- 本机 JDK 的 release 选项不可用（javac 会报“不支持发行版本”），
+			     这里显式清空 release、改用 source/target 17，等价于 Java 17 语言级别。 -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-compiler-plugin</artifactId>
+				<configuration>
+					<release combine.self="override" />
+					<source>17</source>
+					<target>17</target>
+				</configuration>
+			</plugin>
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
+			</plugin>
+			<!-- 本机 JDK 25 禁用了动态 attach，Mockito 的 inline mock maker 无法自附加；
+			     按 Mockito 官方建议把 mockito-core 作为 javaagent 预挂载。 -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<configuration>
+					<argLine>-javaagent:${settings.localRepository}/org/mockito/mockito-core/${mockito.version}/mockito-core-${mockito.version}.jar</argLine>
+				</configuration>
 			</plugin>
 		</plugins>
 	</build>

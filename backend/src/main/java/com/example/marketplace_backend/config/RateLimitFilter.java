@@ -17,15 +17,21 @@ public class RateLimitFilter extends OncePerRequestFilter {
     private final boolean enabled;
     private final SecurityJson json;
     private final Clock clock;
+    private final int aiPerMinute;
     private final ConcurrentHashMap<String, ArrayDeque<Long>> buckets = new ConcurrentHashMap<>();
 
     public RateLimitFilter(boolean enabled, SecurityJson json) {
-        this(enabled, json, Clock.systemUTC());
+        this(enabled, json, 10);
     }
 
-    RateLimitFilter(boolean enabled, SecurityJson json, Clock clock) {
+    public RateLimitFilter(boolean enabled, SecurityJson json, int aiPerMinute) {
+        this(enabled, json, aiPerMinute, Clock.systemUTC());
+    }
+
+    RateLimitFilter(boolean enabled, SecurityJson json, int aiPerMinute, Clock clock) {
         this.enabled = enabled;
         this.json = json;
+        this.aiPerMinute = Math.max(1, aiPerMinute);
         this.clock = clock;
     }
 
@@ -57,6 +63,10 @@ public class RateLimitFilter extends OncePerRequestFilter {
         if ("/api/files".equals(path)) return new Rule("upload", 30, true);
         if (path.startsWith("/api/private-messages/conversations/") && path.endsWith("/messages")) {
             return new Rule("message", 60, true);
+        }
+        // 三个 AI 端点共享同一用户桶：单次模型调用有成本，且均会写日志表
+        if ("/api/ai/classify".equals(path) || "/api/ai/describe".equals(path) || "/api/ai/risk-check".equals(path)) {
+            return new Rule("ai", aiPerMinute, true);
         }
         return null;
     }

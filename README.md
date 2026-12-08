@@ -1,29 +1,28 @@
 # AI 校园二手交易平台
 
-按[五人五轮串行计划](docs/计划2-五人五轮开发分工.md)开发。当前第三轮C完整业务与本地P0技术验收通过，准备正式交接审核；未提交或推送，组内签收及Git操作待人工确认，不自动启动第四轮。
+按[五人五轮串行计划](docs/计划2-五人五轮开发分工.md)开发，五轮全部完成。
 
-已包含认证、商品/分类/图片、搜索收藏、基础文本私信、完整交易/快照/历史、并发一致性、管理员违规全联动、只读交易后台、三项真实概览及个人入口。AI、举报、系统通知尚未实现。
+已包含：认证与用户/后台、商品/分类/图片、基础文本私信、搜索收藏、完整交易/快照/历史与并发一致性、管理员违规全联动、只读交易后台与概览、三项 AI（智能分类/描述生成/风险预检）及调用日志与降级、**站内通知与商品举报闭环**。P0 不依赖 AI 可独立运行；P1（三项 AI、举报、通知）已实现，AI 故障有降级路径。
 
 ## 当前文档
 
-- [统一最终验收报告](docs/第三轮最终验收报告.md)：本次全部结果、证据与技术交接结论。
-- [第三轮交接与验收](docs/第三轮交接与验收.md)：环境、配置、账号、启动、测试与AI接入约束。
-- [完整接口](docs/第三轮完整接口.md)、[数据库/ER/状态/5类时序](docs/第三轮数据库与状态图.md)、[事务并发ADR](docs/ADR-005-交易事务与并发.md)。
-- [架构与权限评估](docs/第三轮架构质量评估.md)、[当前搜索性能](docs/第三轮搜索性能评估.md)、[历史数据说明](docs/历史数据一致性与修复建议.md)。
-- [Git交付准备](docs/第三轮Git交付准备.md)、[工作日志](工作日志.md)。旧批次文档保留为历史，不代表当前限制。
+- [第五轮交接与验收](docs/第五轮交接与验收.md)：环境、命令、迁移、验收步骤与已知限制。
+- [第五轮通知与举报](docs/第五轮通知与举报.md)：通知/举报接口、数据库、交易接入点与闭环流程。
+- [第五轮架构评估汇总](docs/第五轮架构评估汇总.md)：安全/可靠性/性能/可修改性/可扩展性/可测试性/一致性证据汇总。
+- [第五轮部署说明](docs/第五轮部署说明.md)：独立配置演练、建库、启动与验收清单。
+- 前四轮文档：第四轮 AI（[架构与接口](docs/第四轮AI架构与接口.md)、[测试与效果](docs/第四轮测试与效果评估.md)、[交接](docs/第四轮交接与验收.md)、[ADR-006](docs/ADR-006-AI供应商抽象与降级.md)）；第三轮 P0（[最终验收](docs/第三轮最终验收报告.md)、[完整接口](docs/第三轮完整接口.md)、[数据库/ER/状态/时序](docs/第三轮数据库与状态图.md)、[ADR-005](docs/ADR-005-交易事务与并发.md)、[架构评估](docs/第三轮架构质量评估.md)）；第一、二轮交接与接口文档保留为历史。
+- [工作日志](工作日志.md)。
 
 ## 运行
 
-Java17，Node满足package.json要求（本次24.21.0/npm11.19.0），MySQL8.4为本次实际环境。首次在专用数据库顺序执行backend/database/001～007，已有库只追加缺失迁移；001～006恢复为原交付版本，新增007修复私信幂等约束并添加交易状态索引。配置DB_HOST/DB_PORT/DB_NAME/DB_USERNAME/DB_PASSWORD，或复制backend/config/application-local.properties.example填本机私有值，真实配置被忽略。默认ddl-auto=none；新库实际通过validate。
+Java 17、Node 满足 `package.json` 要求、MySQL 8。首次在专用数据库按顺序执行 `backend/database/001`～`010`；已有库只追加缺失迁移（第五轮新增 009 通知、010 举报）。配置 `DB_HOST/DB_PORT/DB_NAME/DB_USERNAME/DB_PASSWORD`，或复制 `backend/config/application-local.properties.example` 填本机私有值（真实配置被忽略）。默认 `ddl-auto=none`，新库经 JPA `validate` 启动。
 
-后端从backend运行mvnw.cmd spring-boot:run（Linux用sh mvnw），前端从frontend执行npm ci、npm run dev。默认后端8080、前端5173，可用SERVER_PORT和API_PROXY_TARGET覆盖。图片目录FILE_STORAGE_DIR需持久化；启动和受控管理员初始化详见交接文档，无默认密码。
+后端从 `backend` 执行 `mvnw.cmd spring-boot:run`（Linux 用 `sh mvnw`），前端从 `frontend` 执行 `npm ci`、`npm run dev`。默认后端 8080、前端 5173，可用 `SERVER_PORT`、`API_PROXY_TARGET` 覆盖。图片目录 `FILE_STORAGE_DIR` 需持久化；管理员受控初始化见交接文档，无默认密码。AI 缺省关闭（`app.ai.enabled=false`），开启需 `app.ai.enabled=true` 与 `app.ai.api-key`。
 
-普通/管理员登录成功均进入首页，管理员从导航进入/admin/overview。用户页包括/products、/my/products、/my/favorites、/my/purchases、/my/sales、/trades/{id}、/messages及/profile；后台保留用户/分类/商品/日志并增加交易。
+用户页：首页、`/products`、`/products/new`、`/products/{id}`、`/my/products`、`/my/favorites`、`/my/purchases`、`/my/sales`、`/trades/{id}`、`/messages`、`/notifications`、`/profile`；后台：`/admin/overview`、`/admin/users`、`/admin/products`、`/admin/trades`、`/admin/categories`、`/admin/operation-logs`、`/admin/ai-logs`、`/admin/reports`。
 
-## 最终验证
+## 验证
 
-真实MySQL117项全部通过；H2回归113通过、4项MySQL专属明确跳过且已在MySQL通过。17组独立连接并发、3处真实数据库CHECK回滚、完整四账号页面及直接SQL一致性复核通过。两处前端乱序缺陷已复现修复并回归，前端构建通过（原大包警告保留）。搜索5万商品480次计时请求、并发1/4、错误率0，当前值与局限见性能文档。
+H2 全量回归 **161 项运行，0 失败 / 0 错误，12 跳过**；真实 MySQL 8.0 全量回归 **161 项运行，0 失败 / 0 错误，1 跳过**（仅 DeepSeek 真实调用）；前端 `npm run build` 通过（保留 Element Plus 大包提示）。浏览器端到端与性能测量见各轮交接文档；远端 CI/部署未执行。
 
-业务测试仅允许精确命名的独立测试库，测试会清理测试数据；禁止指向业务库，MySQL使用TEST_DDL_AUTO=none，H2依test profile创建内存库。保留2项基础只读MySQL检查。运行backend/mvnw test、frontend/npm run build；真实MySQL配置、浏览器及性能工具复现详见交接文档。远端CI和部署未执行。
-
-旧开发库6条第一批手工状态夹具原样保留，已提供只读检测SQL和人工维护/回滚建议。交接演示使用已验收的全新数据库，不伪造历史或把旧库称为零异常。
+业务测试仅允许精确命名的独立测试库，测试会清理测试数据；禁止指向业务库（MySQL 用 `TEST_DDL_AUTO=none`，H2 依 test profile 建内存库）。旧开发库手工状态夹具保留，另有只读检测 SQL 与维护建议；交接演示使用已验收的全新数据库，不伪造历史。

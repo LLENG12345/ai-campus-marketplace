@@ -7,6 +7,8 @@ import com.example.marketplace_backend.auth.CurrentUser;
 import com.example.marketplace_backend.category.CategoryRepository;
 import com.example.marketplace_backend.common.*;
 import com.example.marketplace_backend.message.PrivateMessageService;
+import com.example.marketplace_backend.notification.Notification;
+import com.example.marketplace_backend.notification.NotificationService;
 import com.example.marketplace_backend.product.*;
 import com.example.marketplace_backend.user.*;
 import org.springframework.data.jpa.domain.Specification;
@@ -26,10 +28,12 @@ public class TradeService {
     private final CurrentUser current;
     private final PrivateMessageService messages;
     private final TradeLifecycleService lifecycle;
+    private final NotificationService notifications;
 
     public TradeService(TradeRepository trades, TradeStatusHistoryRepository histories, ProductService products,
                         ProductRepository productRepository, UserRepository users, CategoryRepository categories,
-                        CurrentUser current, PrivateMessageService messages, TradeLifecycleService lifecycle) {
+                        CurrentUser current, PrivateMessageService messages, TradeLifecycleService lifecycle,
+                        NotificationService notifications) {
         this.trades = trades;
         this.histories = histories;
         this.products = products;
@@ -39,6 +43,7 @@ public class TradeService {
         this.current = current;
         this.messages = messages;
         this.lifecycle = lifecycle;
+        this.notifications = notifications;
     }
 
     public record Peer(Long id, String nickname, boolean enabled) {}
@@ -64,6 +69,9 @@ public class TradeService {
         Trade trade = trades.saveAndFlush(new Trade(p, me,
                 categories.findById(p.categoryId).orElseThrow().name, note == null ? "" : note.strip()));
         histories.saveAndFlush(new TradeStatusHistory(trade, null, me));
+        notifications.publishAfterCommit(List.of(new Notification(
+                p.sellerId, Notification.Type.TRADE_APPLIED, "收到新的购买申请",
+                "你的商品《" + p.title + "》收到新的购买申请，请及时处理。", "TRADE", trade.id)));
         return view(trade, p, false);
     }
 

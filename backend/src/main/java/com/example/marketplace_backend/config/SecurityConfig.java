@@ -48,9 +48,10 @@ public class SecurityConfig {
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http, UserRepository users, SecurityJson json,
                                             SecurityContextRepository contexts, CsrfTokenRepository csrf,
-                                            @Value("${app.rate-limit.enabled:true}") boolean rateLimitEnabled) throws Exception {
+                                            @Value("${app.rate-limit.enabled:true}") boolean rateLimitEnabled,
+                                            @Value("${app.ai.rate-limit.per-minute:10}") int aiPerMinute) throws Exception {
         var sessionFilter = new SessionValidityFilter(users, json);
-        var rateLimitFilter = new RateLimitFilter(rateLimitEnabled, json);
+        var rateLimitFilter = new RateLimitFilter(rateLimitEnabled, json, aiPerMinute);
         http.securityContext(context -> context.securityContextRepository(contexts))
                 .csrf(config -> config.csrfTokenRepository(csrf))
                 .requestCache(cache -> cache.disable())
