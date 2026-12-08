@@ -77,6 +77,8 @@ Completion complete(List<Message> messages, double temperature, int maxTokens)
 
 实现用数据库查询最近一条同哈希 SUCCESS 日志（`findTop1…CreatedAtAfterOrderByIdDesc`），不引缓存中间件；日志表因此同时承担审计与短期缓存的职责。
 
+**2026-12-08 复审修正**：风险检查缓存键补上 `productId` 维度。原实现只按“用户+内容哈希”命中，导致手工预检（无商品）后发布复核（有商品）复用空关联记录，管理端复核列表漏商品。现在同商品重复检测直接复用原日志；同内容跨商品复用结论但补写一条绑定当前商品、`latency_ms=0` 的日志，保证审计与复核列表可按商品追溯。
+
 ### 7. 风控为软拦截
 
 HIGH 风险只在编辑器“保存并上架”时二次确认，管理端提供“高风险复核”抽屉人工处置。理由：

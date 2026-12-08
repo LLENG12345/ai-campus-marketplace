@@ -9,5 +9,14 @@ public interface AiCallLogRepository extends JpaRepository<AiCallLog, Long>, Jpa
     Optional<AiCallLog> findTop1ByCallTypeAndUserIdAndContentHashAndStatusAndCreatedAtAfterOrderByIdDesc(
             String callType, Long userId, String contentHash, AiCallLog.Status status, java.time.Instant after);
 
+    /** 30 秒复用窗口内同一商品最近一次成功调用（商品维度命中，可直接返回）。 */
+    Optional<AiCallLog> findTop1ByCallTypeAndUserIdAndContentHashAndProductIdAndStatusAndCreatedAtAfterOrderByIdDesc(
+            String callType, Long userId, String contentHash, Long productId, AiCallLog.Status status,
+            java.time.Instant after);
+
+    /** 30 秒复用窗口内“未关联商品”的最近一次成功调用（手工预检）。 */
+    Optional<AiCallLog> findTop1ByCallTypeAndUserIdAndContentHashAndProductIdIsNullAndStatusAndCreatedAtAfterOrderByIdDesc(
+            String callType, Long userId, String contentHash, AiCallLog.Status status, java.time.Instant after);
+
     boolean existsByCallTypeAndUserIdAndCreatedAtAfter(String callType, Long userId, java.time.Instant after);
 }

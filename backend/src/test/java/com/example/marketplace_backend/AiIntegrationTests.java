@@ -74,9 +74,13 @@ class AiIntegrationTests {
                 .content(json.writeValueAsString(Map.of("title",title,"description",description))));
     }
     ResultActions describe(MockHttpSession session,String mode,String title,String description) throws Exception {
+        return describe(session,mode,title,description,false);
+    }
+    ResultActions describe(MockHttpSession session,String mode,String title,String description,boolean refresh) throws Exception {
         var body=new LinkedHashMap<String,Object>();
         body.put("mode",mode);body.put("title",title);body.put("condition","GOOD");body.put("price",new BigDecimal("25.00"));
         body.put("originalPrice",new BigDecimal("99.00"));body.put("location","校内第二食堂");body.put("description",description);
+        if(refresh)body.put("refresh",true);
         return mvc.perform(post("/api/ai/describe").session(session).with(csrf()).contentType("application/json")
                 .content(json.writeValueAsString(body)));
     }
@@ -126,13 +130,26 @@ class AiIntegrationTests {
         assertTrue(data(classify(seller,"第三件","不存在的分类").andExpect(status().isOk())).get("categoryId").isNull());
     }
 
-    @Test void classifyReusesResultForNormalizedContentWithin30Seconds() throws Exception {
-        llm.enqueueJson("{\"categoryId\":"+categoryId+",\"categoryName\":\"教材书籍\",\"reason\":\"教材\"}");
+    @Test void classifyReusesResultForNormalizedContentWithin30Seconds() throws Exception {        llm.enqueueJson("{\"categoryId\":"+categoryId+",\"categoryName\":\"教材书籍\",\"reason\":\"教材\"}");
         JsonNode first=data(classify(seller,"  线性代数  ","全新\n\n未拆封").andExpect(status().isOk()));
         JsonNode second=data(classify(seller,"线性代数","全新 未拆封").andExpect(status().isOk()));
         assertEquals(first.get("contentHash").asText(),second.get("contentHash").asText());
         assertEquals(first.get("callId").asLong(),second.get("callId").asLong(),"30 秒内同内容应复用结果");
         assertEquals(1,llm.requests().size(),"缓存命中不应再次调用模型");
+    }
+
+    @Test void classifyCacheDoesNotResurrectDisabledCategory() throws Exception {
+        llm.enqueueJson("{\"categoryId\":"+categoryId+",\"categoryName\":\"教材书籍\",\"reason\":\"教材\"}");
+        JsonNode first=data(classify(seller,"高数教材","第七版").andExpect(status().isOk()));
+        assertEquals(categoryId,first.get("categoryId").asLong());
+
+        Category target=categories.findById(categoryId).orElseThrow();
+        target.enabled=false; categories.saveAndFlush(target);
+
+        llm.enqueueJson("{\"categoryId\":"+otherCategoryId+",\"categoryName\":\"生活用品\",\"reason\":\"文具\"}");
+        JsonNode second=data(classify(seller,"高数教材","第七版").andExpect(status().isOk()));
+        assertEquals(otherCategoryId,second.get("categoryId").asLong(),"停用分类不能从缓存复活");
+        assertEquals(2,llm.requests().size(),"命中缓存前必须按当前启用分类重新校验");
     }
 
     @Test void describeGeneratesAndRequiresTextForPolish() throws Exception {
@@ -158,6 +175,38 @@ class AiIntegrationTests {
         String prompt=llm.lastUserPrompt();
         assertTrue(prompt.contains("内容过长，已截断"),"超过 max-input-chars 的内容必须标注截断");
         assertTrue(prompt.length()<2600,"截断后提示词不应包含全部原文");
+    }
+
+    @Test void describeCacheFollowsPromptInsteadOfRawInput() throws Exception {
+        llm.enqueueJson("{\"description\":\"生成结果\",\"notes\":\"\"}");
+        JsonNode generated=data(describe(seller,"GENERATE","台灯","").andExpect(status().isOk()));
+        JsonNode withDescription=data(describe(seller,"GENERATE","台灯","这段描述不会进入生成提示词").andExpect(status().isOk()));
+        assertEquals(generated.get("callId").asLong(),withDescription.get("callId").asLong(),
+                "GENERATE 的缓存键不应包含模型看不到的描述");
+        assertEquals(1,llm.requests().size());
+
+        String prefix="啊".repeat(2000);
+        llm.enqueueJson("{\"description\":\"润色结果\",\"notes\":\"\"}");
+        JsonNode first=data(describe(seller,"POLISH","台灯",prefix+"尾部甲").andExpect(status().isOk()));
+        JsonNode second=data(describe(seller,"POLISH","台灯",prefix+"尾部乙").andExpect(status().isOk()));
+        assertEquals(first.get("callId").asLong(),second.get("callId").asLong(),
+                "描述被截断时尾部差异不应产生新的缓存键");
+        assertEquals(2,llm.requests().size());
+    }
+
+    @Test void describeRefreshBypassesCacheAndRegenerates() throws Exception {
+        llm.enqueueJson("{\"description\":\"第一版\",\"notes\":\"\"}");
+        JsonNode first=data(describe(seller,"GENERATE","高数教材","").andExpect(status().isOk()));
+        JsonNode cached=data(describe(seller,"GENERATE","高数教材","").andExpect(status().isOk()));
+        assertEquals(first.get("callId").asLong(),cached.get("callId").asLong());
+        assertEquals(1,llm.requests().size());
+
+        llm.enqueueJson("{\"description\":\"第二版\",\"notes\":\"\"}");
+        JsonNode refreshed=data(describe(seller,"GENERATE","高数教材","",true).andExpect(status().isOk()));
+        assertEquals("第二版",refreshed.get("description").asText(),"重新生成必须真正重新调用模型");
+        assertNotEquals(first.get("callId").asLong(),refreshed.get("callId").asLong());
+        assertEquals(2,llm.requests().size());
+        assertEquals(2,logCount("call_type='DESCRIBE' and status='SUCCESS'"));
     }
 
     @Test void riskParsesLevelsCapsListsAndAcceptsOwnProduct() throws Exception {
@@ -189,6 +238,50 @@ class AiIntegrationTests {
         JsonNode second=data(risk(seller,"耳机","全新未拆",null).andExpect(status().isOk()));
         assertEquals(first.get("callId").asLong(),second.get("callId").asLong());
         assertEquals(1,llm.requests().size());
+    }
+
+    @Test void riskReuseAfterManualCheckStillBindsReviewLogToProduct() throws Exception {
+        llm.enqueueJson("{\"level\":\"HIGH\",\"reasons\":[\"含联系方式\"],\"suggestions\":[\"删除\"]}");
+        // 发布前先在表单里手动预检，此时还没有商品 ID。
+        JsonNode manual=data(risk(seller,"校园卡套","九成新，加微信").andExpect(status().isOk()));
+        // 保存并上架时先落草稿，再带 productId 复核；30 秒内同内容只能复用结论，不能复用日志关联。
+        Product draft=product(sellerId,"校园卡套","九成新，加微信");
+        JsonNode review=data(risk(seller,"校园卡套","九成新，加微信",draft.id).andExpect(status().isOk()));
+        assertEquals("HIGH",review.get("level").asText());
+        assertEquals(1,llm.requests().size(),"同内容复用不应再次调用模型");
+        assertNotEquals(manual.get("callId").asLong(),review.get("callId").asLong(),"复核必须留下绑定商品的独立记录");
+        assertEquals(1,logCount("call_type='RISK_CHECK' and status='SUCCESS' and product_id is not null"));
+        mvc.perform(get("/api/admin/ai/risks").session(admin).param("level","HIGH"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.total").value(1))
+                .andExpect(jsonPath("$.data.records[0].productId").value(draft.id))
+                .andExpect(jsonPath("$.data.records[0].reasons[0]").value("含联系方式"));
+
+        // 同一商品再次检测走商品维度缓存，不再新增日志。
+        JsonNode again=data(risk(seller,"校园卡套","九成新，加微信",draft.id).andExpect(status().isOk()));
+        assertEquals(review.get("callId").asLong(),again.get("callId").asLong());
+        assertEquals(1,llm.requests().size());
+        assertEquals(2,logCount("call_type='RISK_CHECK' and status='SUCCESS'"));
+    }
+
+    @Test void riskDoesNotShareReviewLogAcrossProductsWithSameContent() throws Exception {
+        Product firstProduct=product(sellerId,"同款耳机","全新未拆封");
+        Product secondProduct=product(sellerId,"同款耳机","全新未拆封");
+        llm.enqueueJson("{\"level\":\"MEDIUM\",\"reasons\":[\"价格异常低\"],\"suggestions\":[\"补充说明\"]}");
+        JsonNode first=data(risk(seller,"同款耳机","全新未拆封",firstProduct.id).andExpect(status().isOk()));
+        JsonNode second=data(risk(seller,"同款耳机","全新未拆封",secondProduct.id).andExpect(status().isOk()));
+        assertEquals(1,llm.requests().size(),"同内容复用不应再次调用模型");
+        assertNotEquals(first.get("callId").asLong(),second.get("callId").asLong());
+        assertEquals(2,logCount("call_type='RISK_CHECK' and status='SUCCESS' and product_id is not null"));
+
+        mvc.perform(get("/api/admin/ai/risks").session(admin).param("level","MEDIUM"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.total").value(2))
+                .andExpect(jsonPath("$.data.records[0].productId").value(secondProduct.id))
+                .andExpect(jsonPath("$.data.records[1].productId").value(firstProduct.id));
+
+        // 再查第一件商品时按商品维度命中它自己的记录，不会反复克隆日志。
+        JsonNode again=data(risk(seller,"同款耳机","全新未拆封",firstProduct.id).andExpect(status().isOk()));
+        assertEquals(first.get("callId").asLong(),again.get("callId").asLong());
+        assertEquals(2,logCount("call_type='RISK_CHECK' and status='SUCCESS'"));
     }
 
     @Test void mapsUpstreamFailuresToStableCodesAndLogs() throws Exception {
@@ -273,6 +366,29 @@ class AiIntegrationTests {
         mvc.perform(get("/api/admin/ai/risks").session(admin).param("level","HIGH").param("stale","false"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.data.total").value(0));
         mvc.perform(get("/api/admin/ai/risks").session(seller)).andExpect(status().isForbidden());
+    }
+
+    @Test void adminRiskQueuePaginatesInsteadOfTruncatingAtOneHundred() throws Exception {
+        for(int i=0;i<3;i++){
+            Product p=product(sellerId,"高风险商品"+i,"疑似内容"+i);
+            llm.enqueueJson("{\"level\":\"HIGH\",\"reasons\":[\"原因"+i+"\"],\"suggestions\":[]}");
+            risk(seller,"高风险商品"+i,"疑似内容"+i,p.id).andExpect(status().isOk());
+        }
+        JsonNode firstPage=data(mvc.perform(get("/api/admin/ai/risks").session(admin)
+                .param("level","HIGH").param("page","1").param("size","2")).andExpect(status().isOk()));
+        assertEquals(3,firstPage.get("total").asInt(),"total 必须是过滤后的完整数量");
+        assertEquals(2,firstPage.get("records").size());
+        assertEquals(1,firstPage.get("page").asInt());
+        assertEquals(2,firstPage.get("size").asInt());
+
+        JsonNode secondPage=data(mvc.perform(get("/api/admin/ai/risks").session(admin)
+                .param("level","HIGH").param("page","2").param("size","2")).andExpect(status().isOk()));
+        assertEquals(1,secondPage.get("records").size());
+        Set<Long> seen=new HashSet<>();
+        for(JsonNode page:List.of(firstPage,secondPage)) {
+            for(JsonNode record:page.get("records")) seen.add(record.get("productId").asLong());
+        }
+        assertEquals(3,seen.size(),"分页不应丢失任何商品");
     }
 
     @Test void unknownLogStatusAndRiskLevelAreRejected() throws Exception {

@@ -80,15 +80,15 @@ public class AiService {
         String description = input.description().strip();
         String hash = AiContentHash.of(title, description);
 
-        Optional<AiCallLog> cached = callLogs.recentSuccess(CLASSIFY, userId, hash);
-        if (cached.isPresent()) {
-            AiDtos.ClassifyResult reuse = readClassifyCache(cached.get());
-            if (reuse != null) return reuse;
-        }
-
         List<CategoryService.View> enabled = categories.list(false);
         Map<Long, String> names = new LinkedHashMap<>();
         enabled.forEach(category -> names.put(category.id(), category.name()));
+
+        Optional<AiCallLog> cached = callLogs.recentSuccess(CLASSIFY, userId, hash);
+        if (cached.isPresent()) {
+            AiDtos.ClassifyResult reuse = readClassifyCache(cached.get(), names);
+            if (reuse != null) return reuse;
+        }
 
         String userPrompt = "商品标题：" + title + "\n商品描述：" + truncate(description)
                 + "\n\n可选分类（categoryId 与 categoryName）：\n" + categoryLines(enabled);
@@ -148,22 +148,26 @@ public class AiService {
         return mapper.writeValueAsString(node);
     }
 
-    private AiDtos.ClassifyResult readClassifyCache(AiCallLog entry) {
+    private AiDtos.ClassifyResult readClassifyCache(AiCallLog entry, Map<Long, String> names) {
         try {
             JsonNode node = mapper.readTree(entry.resultJson);
             Long categoryId = node.hasNonNull("categoryId") ? node.get("categoryId").asLong() : null;
+            // 缓存也要按“当前启用分类”重新校验：分类在 30 秒窗口内被停用或删除时视为未命中，
+            // 否则用户采纳缓存里的分类后，会在保存/上架阶段被 activeCategory 拒绝。
+            if (categoryId != null && !names.containsKey(categoryId)) return null;
             List<AiDtos.Alternative> alternatives = new ArrayList<>();
             JsonNode array = node.path("alternatives");
             if (array.isArray()) {
                 for (JsonNode item : array) {
                     if (alternatives.size() >= 2) break;
-                    alternatives.add(new AiDtos.Alternative(
-                            item.hasNonNull("categoryId") ? item.get("categoryId").asLong() : null,
-                            text(item, "categoryName"), text(item, "reason")));
+                    if (!item.hasNonNull("categoryId")) continue;
+                    long id = item.get("categoryId").asLong();
+                    if (!names.containsKey(id) || (categoryId != null && id == categoryId)) continue;
+                    alternatives.add(new AiDtos.Alternative(id, names.get(id), text(item, "reason")));
                 }
             }
-            return new AiDtos.ClassifyResult(categoryId, text(node, "categoryName"), text(node, "reason"),
-                    alternatives, entry.contentHash, entry.id);
+            return new AiDtos.ClassifyResult(categoryId, categoryId == null ? null : names.get(categoryId),
+                    text(node, "reason"), alternatives, entry.contentHash, entry.id);
         } catch (RuntimeException ex) {
             return null;
         }
@@ -176,21 +180,31 @@ public class AiService {
         Long userId = current.id();
         String title = input.title().strip();
         String description = input.description() == null ? "" : input.description().strip();
-        if (input.mode() == AiDtos.Mode.POLISH && description.isBlank()) {
+        boolean polish = input.mode() == AiDtos.Mode.POLISH;
+        if (polish && description.isBlank()) {
             throw new BusinessException(HttpStatus.BAD_REQUEST, "润色模式需要先填写现有描述");
         }
-        String hash = AiContentHash.sha256(String.join("|",
-                input.mode().name(), AiContentHash.normalize(title),
-                input.condition().name(), plain(input.price()), plain(input.originalPrice()),
-                AiContentHash.normalize(input.location()), AiContentHash.normalize(description)));
+        String userPrompt = describePrompt(input, title, description, polish);
+        // 缓存键只覆盖真正进入提示词的文本：GENERATE 不包含商品描述、POLISH 用截断后的描述，
+        // 既避免“改了模型看不到的字段”也触发付费调用，也避免超长描述尾部差异导致同一段提示词重复调用。
+        String hash = AiContentHash.ofPrompt(prompts.system(PromptRegistry.DESCRIBE), userPrompt);
 
-        Optional<AiCallLog> cached = callLogs.recentSuccess(DESCRIBE, userId, hash);
-        if (cached.isPresent()) {
-            AiDtos.DescribeResult reuse = readDescribeCache(cached.get());
-            if (reuse != null) return reuse;
+        // refresh=true（前端“重新生成”）跳过 30 秒缓存，强制重新调用模型。
+        if (!Boolean.TRUE.equals(input.refresh())) {
+            Optional<AiCallLog> cached = callLogs.recentSuccess(DESCRIBE, userId, hash);
+            if (cached.isPresent()) {
+                AiDtos.DescribeResult reuse = readDescribeCache(cached.get());
+                if (reuse != null) return reuse;
+            }
         }
 
-        boolean polish = input.mode() == AiDtos.Mode.POLISH;
+        Success<AiDtos.DescribeResult> success = execute(DESCRIBE, PromptRegistry.DESCRIBE, userPrompt,
+                DESCRIBE_TEMPERATURE, DESCRIBE_MAX_TOKENS, userId, null, hash,
+                this::parseDescribe, this::describeJson, ignored -> null);
+        return new AiDtos.DescribeResult(success.value().description(), success.value().notes(), success.callId());
+    }
+
+    private String describePrompt(AiDtos.DescribeInput input, String title, String description, boolean polish) {
         StringBuilder prompt = new StringBuilder(polish
                 ? "任务：润色下面的二手商品描述，保留全部事实，删除夸大和不确定的表述。\n"
                 : "任务：为下面的二手商品生成一段全新的中文描述。\n");
@@ -202,11 +216,7 @@ public class AiService {
             prompt.append("所在地：").append(input.location().strip()).append('\n');
         }
         if (polish) prompt.append("现有描述：").append(truncate(description)).append('\n');
-
-        Success<AiDtos.DescribeResult> success = execute(DESCRIBE, PromptRegistry.DESCRIBE, prompt.toString(),
-                DESCRIBE_TEMPERATURE, DESCRIBE_MAX_TOKENS, userId, null, hash,
-                this::parseDescribe, this::describeJson, ignored -> null);
-        return new AiDtos.DescribeResult(success.value().description(), success.value().notes(), success.callId());
+        return prompt.toString();
     }
 
     private AiDtos.DescribeResult parseDescribe(String content) {
@@ -253,10 +263,28 @@ public class AiService {
         }
         String hash = AiContentHash.of(title, description);
 
-        Optional<AiCallLog> cached = callLogs.recentSuccess(RISK_CHECK, userId, hash);
-        if (cached.isPresent()) {
-            AiDtos.RiskResult reuse = readRiskCache(cached.get());
+        // 先按商品维度命中：同一商品同内容的重复请求直接复用，不会产生多余日志。
+        Optional<AiCallLog> sameProduct = callLogs.recentRiskSuccess(userId, hash, productId);
+        if (sameProduct.isPresent()) {
+            AiDtos.RiskResult reuse = readRiskCache(sameProduct.get());
             if (reuse != null) return reuse;
+        }
+
+        // 再按内容维度命中：手工预检或同文案的另一件商品刚检测过，结论可以直接复用，
+        // 但必须为当前商品补一条绑定 productId 的日志，管理端复核列表才能看到这件商品。
+        // 复用记录 latency_ms=0，表示没有再次调用模型。
+        Optional<AiCallLog> sameContent = callLogs.recentSuccess(RISK_CHECK, userId, hash);
+        if (sameContent.isPresent()) {
+            AiCallLog entry = sameContent.get();
+            AiDtos.RiskResult reuse = readRiskCache(entry);
+            if (reuse != null) {
+                Long callId = productId == null ? entry.id
+                        : callLogs.recordQuietly(RISK_CHECK, userId, productId, entry.model, AiCallLog.Status.SUCCESS,
+                                null, entry.riskLevel, hash, 0, entry.resultJson);
+                // 日志写入失败时退回原记录，审计降级不阻断用户拿到检测结论。
+                return new AiDtos.RiskResult(reuse.level(), reuse.reasons(), reuse.suggestions(), hash, Instant.now(),
+                        callId == null ? entry.id : callId);
+            }
         }
 
         String userPrompt = "商品标题：" + title + "\n商品描述：" + truncate(description);
@@ -436,10 +464,6 @@ public class AiService {
 
     private static String money(java.math.BigDecimal value) {
         return value == null ? "" : value.setScale(2, java.math.RoundingMode.HALF_UP).toPlainString();
-    }
-
-    private static String plain(java.math.BigDecimal value) {
-        return value == null ? "" : value.stripTrailingZeros().toPlainString();
     }
 
     private static String escape(String value) {
