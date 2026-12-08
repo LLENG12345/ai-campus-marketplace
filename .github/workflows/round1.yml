@@ -67,6 +67,13 @@ jobs:
             mysql -h 127.0.0.1 -u root "$database" < backend/database/006_trade_history_and_reservation_guards.sql
             mysql -h 127.0.0.1 -u root "$database" < backend/database/007_message_idempotency_and_trade_status_index.sql
           done
+          # Round 4 (AI) and Round 5 (notifications/reports): full schema 001..010
+          for database in ai_test ai_rate_test ai_disabled_test round5_test; do
+            mysql -h 127.0.0.1 -u root -e "CREATE DATABASE $database CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+            for migration in backend/database/*.sql; do
+              mysql -h 127.0.0.1 -u root "$database" < "$migration"
+            done
+          done
       - name: Context, connection and H2 business tests
         working-directory: backend
         run: sh mvnw --batch-mode test
@@ -120,6 +127,26 @@ jobs:
           TEST_DB_PASSWORD: ${{ github.run_id }}
           TEST_DDL_AUTO: none
         run: sh mvnw --batch-mode -Dtest=TradeIntegrationTests,AdminTradeIntegrationTests,Round3ReviewRegressionTests,ReviewFixIntegrationTests,DeadlockRegressionIntegrationTests test
+      - name: AI capability tests on MySQL schema
+        working-directory: backend
+        env:
+          AI_TEST_DB_URL: jdbc:mysql://127.0.0.1:3306/ai_test?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&characterEncoding=UTF-8
+          AI_RATE_TEST_DB_URL: jdbc:mysql://127.0.0.1:3306/ai_rate_test?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&characterEncoding=UTF-8
+          AI_DISABLED_TEST_DB_URL: jdbc:mysql://127.0.0.1:3306/ai_disabled_test?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&characterEncoding=UTF-8
+          TEST_DB_DRIVER: com.mysql.cj.jdbc.Driver
+          TEST_DB_USERNAME: root
+          TEST_DB_PASSWORD: ${{ github.run_id }}
+          TEST_DDL_AUTO: none
+        run: sh mvnw --batch-mode -Dtest=AiIntegrationTests,AiRateLimitTests,AiDisabledTests test
+      - name: Notification and report tests on MySQL schema
+        working-directory: backend
+        env:
+          ROUND5_TEST_DB_URL: jdbc:mysql://127.0.0.1:3306/round5_test?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&characterEncoding=UTF-8
+          TEST_DB_DRIVER: com.mysql.cj.jdbc.Driver
+          TEST_DB_USERNAME: root
+          TEST_DB_PASSWORD: ${{ github.run_id }}
+          TEST_DDL_AUTO: none
+        run: sh mvnw --batch-mode -Dtest=Round5IntegrationTests test
       - name: Verify database consistency audit
         run: |
           out=$(mysql -h 127.0.0.1 -u root -N -B round3_test < backend/tools/check-consistency.sql)
